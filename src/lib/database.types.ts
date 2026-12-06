@@ -251,6 +251,9 @@ isOneToOne: false
 "get_month":
 { Args: { "p_month": number,"p_year": number }; Returns: Json
                            },
+"get_stats":
+{ Args: { "p_at"?: string,"p_range": string }; Returns: Json
+                           },
 "get_today":
 { Args: { "p_at"?: string }; Returns: Json
                            },
