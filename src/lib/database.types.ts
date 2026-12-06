@@ -23,7 +23,41 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "profiles": {
+            "categories": {
+                  Row: {
+                    "archived_at": string | null,"color": string,"created_at": string,"id": string,"name": string,"sort_order": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"color": string,"created_at"?: string,"id"?: string,"name": string,"sort_order"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"color"?: string,"created_at"?: string,"id"?: string,"name"?: string,"sort_order"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ledger": {
+                  Row: {
+                    "client_request_id": string | null,"coins_delta": number,"created_at": string,"effective_date": string,"id": string,"reason": string,"ref_id": string | null,"ref_key": string | null,"ref_type": string | null,"reverses_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_request_id"?: string | null,"coins_delta": number,"created_at"?: string,"effective_date": string,"id"?: string,"reason": string,"ref_id"?: string | null,"ref_key"?: string | null,"ref_type"?: string | null,"reverses_id"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "client_request_id"?: string | null,"coins_delta"?: number,"created_at"?: string,"effective_date"?: string,"id"?: string,"reason"?: string,"ref_id"?: string | null,"ref_key"?: string | null,"ref_type"?: string | null,"reverses_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ledger_reverses_fk"
+      columns: ["user_id","reverses_id"]
+isOneToOne: false
+      referencedRelation: "ledger"
+      referencedColumns: ["user_id","id"]
+    }
+                  ]
+                },"profiles": {
                   Row: {
                     "created_at": string,"display_name": string,"settings": NonNullable<Json>,"updated_at": string,"user_id": string
                   }
@@ -37,13 +71,58 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"request_log": {
+                  Row: {
+                    "args_hash": string,"client_request_id": string,"created_at": string,"result": NonNullable<Json>,"rpc": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "args_hash": string,"client_request_id": string,"created_at"?: string,"result": NonNullable<Json>,"rpc": string,"user_id": string
+                  }
+                  Update: {
+                    "args_hash"?: string,"client_request_id"?: string,"created_at"?: string,"result"?: NonNullable<Json>,"rpc"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"tasks": {
+                  Row: {
+                    "category_id": string | null,"coins": number,"completed_at": string | null,"created_at": string,"difficulty": string,"due_date": string | null,"due_time": string | null,"id": string,"notes": string | null,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category_id"?: string | null,"coins": number,"completed_at"?: string | null,"created_at"?: string,"difficulty": string,"due_date"?: string | null,"due_time"?: string | null,"id"?: string,"notes"?: string | null,"title": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "category_id"?: string | null,"coins"?: number,"completed_at"?: string | null,"created_at"?: string,"difficulty"?: string,"due_date"?: string | null,"due_time"?: string | null,"id"?: string,"notes"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tasks_category_fk"
+      columns: ["user_id","category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["user_id","id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "is_valid_settings":
+            "check_ledger":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "check_name": string,"sample": Json,"violations": number
+            }[]
+                           },
+"complete_task":
+{ Args: { "p_request_id": string,"p_task_id": string }; Returns: Json
+                           },
+"get_today":
+{ Args: { "p_at"?: string }; Returns: Json
+                           },
+"is_valid_settings":
 { Args: { "s": Json }; Returns: boolean
                            },
 "period_bounds":
@@ -62,6 +141,9 @@ export type Database = {
                            },
 "period_key_pure":
 { Args: { "p_day": string,"p_kind": string }; Returns: string
+                           },
+"uncomplete_task":
+{ Args: { "p_request_id": string,"p_task_id": string }; Returns: Json
                            }
           }
           Enums: {
