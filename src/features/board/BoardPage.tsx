@@ -223,7 +223,6 @@ export function BoardPage() {
     placeSticker(k, 45 + Math.round(Math.random() * 8), 30 + Math.round(Math.random() * 8))
   }
 
-  const countText = `โน้ต ${notes.length} แผ่น และสติกเกอร์ ${stickers.length} ชิ้น${wide ? ' ลากไปวางตรงไหนก็ได้' : ''}`
   const full = items.length >= BOARD_LIMIT
 
   const composer = (
@@ -303,7 +302,6 @@ export function BoardPage() {
           <h1 id="b-h" className="m-0 text-[28px] font-bold tracking-tight">
             กระดาน
           </h1>
-          <p className="m-0 mt-0.5 text-sm text-[var(--ink-soft)]">{countText}</p>
         </div>
         <Glass pane className="flex flex-col gap-2.5 p-3">{composer}</Glass>
         {stickers.length > 0 ? (
@@ -318,7 +316,6 @@ export function BoardPage() {
             ))}
           </div>
         ) : null}
-        {notes.length === 0 ? <p className="m-0 text-[15px] text-[var(--ink-soft)]">ยังไม่มีโน้ต เขียนข้อความให้กำลังใจตัวเองด้านบนได้เลย</p> : null}
         <div className="grid grid-cols-2 gap-3">
           {notes.map((n) => (
             <div
@@ -346,17 +343,13 @@ export function BoardPage() {
   const pos = (it: BoardItem) => (drag && drag.id === it.id ? { x: drag.x, y: drag.y } : { x: it.x_pct, y: it.y_pct })
   return (
     <>
-      <Glass as="section" aria-labelledby="b-h" className="relative h-[720px] overflow-hidden">
+      <Glass as="section" aria-labelledby="b-h" className="relative h-[calc(100vh-64px)] min-h-[720px] overflow-hidden">
         <div ref={boardRef} className="board-dots absolute inset-0">
           <div className="pointer-events-none absolute left-6 top-5">
             <h1 id="b-h" className="m-0 text-[28px] font-bold tracking-tight">
               กระดาน
             </h1>
-            <p className="m-0 mt-0.5 text-sm text-[var(--ink-soft)]">{countText}</p>
-          </div>
-          {board.data && items.length === 0 ? (
-            <p className="pointer-events-none absolute left-6 top-24 m-0 text-[15px] text-[var(--ink-soft)]">ยังไม่มีอะไรบนกระดาน เขียนโน้ตหรือลากสติกเกอร์มาวางได้เลย</p>
-          ) : null}
+            </div>
 
           {ghost?.over ? <div aria-hidden="true" className="dropzone pointer-events-none absolute inset-2.5 rounded-[22px] border-2 border-dashed border-[rgba(36,114,109,0.55)]" /> : null}
 
@@ -383,7 +376,7 @@ export function BoardPage() {
                   <ColorDots compact current={n.color} onPick={(k) => update.mutate({ id: n.id, patch: { color: k } })} />
                   <button
                     type="button"
-                    onKeyDown={(e) => itemKey(e, n, 100 - (NOTE_W / (boardRef.current?.clientWidth || 1000)) * 100, 100 - (NOTE_H / 720) * 100)}
+                    onKeyDown={(e) => itemKey(e, n, 100 - (NOTE_W / (boardRef.current?.clientWidth || 1000)) * 100, 100 - (NOTE_H / (boardRef.current?.clientHeight || 720)) * 100)}
                     aria-label="ย้ายโน้ตนี้ ใช้ปุ่มลูกศร"
                     className={`${TOOL_BTN} ml-auto cursor-grab text-[var(--ink-soft)]`}
                   >
@@ -421,7 +414,7 @@ export function BoardPage() {
                   type="button"
                   className="tools absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full border border-[rgba(19,48,58,0.15)] bg-white/85 p-0 text-[#7E3B4A]"
                   onClick={() => removeItem(s.id)}
-                  onKeyDown={(e) => itemKey(e, s, 100 - (STICKER_SIZE / (boardRef.current?.clientWidth || 1000)) * 100, 100 - (STICKER_SIZE / 720) * 100)}
+                  onKeyDown={(e) => itemKey(e, s, 100 - (STICKER_SIZE / (boardRef.current?.clientWidth || 1000)) * 100, 100 - (STICKER_SIZE / (boardRef.current?.clientHeight || 720)) * 100)}
                   aria-label={`ลบสติกเกอร์${STICKERS[k].name}`}
                 >
                   <Icon name="close" size={11} />

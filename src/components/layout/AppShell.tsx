@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Sky } from './Sky'
 import { Icon, Logo, type IconName } from '../ui'
 import { useProfile } from '../../features/settings/useProfile'
@@ -18,7 +18,24 @@ export const NAV_ITEMS: readonly { to: string; label: string; icon: IconName }[]
   { to: '/settings', label: 'ตั้งค่า', icon: 'settings' },
 ]
 
+const NAV_KEY = 'quest-life.nav-collapsed'
+
 export function AppShell() {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(NAV_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  function toggleNav(next: boolean) {
+    setCollapsed(next)
+    try {
+      localStorage.setItem(NAV_KEY, next ? '1' : '0')
+    } catch {
+      /* ไม่เป็นไร */
+    }
+  }
   const progress = useSkyProgress()
   const profile = useProfile()
   const s = profile.data?.settings
@@ -30,13 +47,34 @@ export function AppShell() {
   return (
     <Sky progress={progress}>
       <div className="relative flex min-h-screen flex-col lg:flex-row lg:items-start">
+        {collapsed ? (
+          <button
+            type="button"
+            onClick={() => toggleNav(false)}
+            aria-label="แสดงเมนู"
+            aria-expanded={false}
+            className="glass press fixed left-3 top-3 z-50 grid h-12 w-12 place-items-center rounded-[16px] p-0 text-[var(--ink)]"
+          >
+            <Icon name="menu" size={22} />
+          </button>
+        ) : null}
         <nav
+          hidden={collapsed}
           aria-label="เมนูหลัก"
           className="glass box-border flex w-full flex-none flex-col gap-[18px] rounded-b-[28px] rounded-t-none border-l-0 border-t-0 px-4 py-5 lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:overflow-y-auto lg:rounded-b-none lg:rounded-l-none lg:rounded-r-[28px] lg:border-b-0"
         >
           <div className="flex items-center gap-2.5 px-2">
             <Logo size={30} />
             <span className="text-[21px] font-bold tracking-tight">Quest Life</span>
+            <button
+              type="button"
+              onClick={() => toggleNav(true)}
+              aria-label="ซ่อนเมนู"
+              aria-expanded={true}
+              className="press ml-auto grid h-11 w-11 place-items-center rounded-[14px] border-0 bg-transparent p-0 text-[var(--ink-soft)]"
+            >
+              <Icon name="chevron-left" size={20} />
+            </button>
           </div>
           <div className="flex flex-row flex-wrap gap-1.5 lg:flex-col lg:gap-2">
             {NAV_ITEMS.map((n) => (
@@ -56,7 +94,7 @@ export function AppShell() {
             ))}
           </div>
         </nav>
-        <main className="box-border flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6 lg:p-8">
+        <main className={`box-border flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6 lg:p-8 ${collapsed ? 'pt-[72px] sm:pt-[76px] lg:pt-[76px]' : ''}`}>
           <Outlet />
         </main>
       </div>

@@ -21,6 +21,7 @@ export const ICON_PATHS = {
   'chevron-left': 'M15 5l-7 7 7 7',
   'chevron-right': 'M9 5l7 7-7 7',
   plus: 'M12 5v14M5 12h14',
+  menu: 'M4 7h16M4 12h16M4 17h16',
   logout: 'M9 4H5v16h4M16 8l4 4-4 4M20 12H9',
 } as const
 
