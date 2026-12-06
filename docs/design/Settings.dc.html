@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Quest Life — ตั้งค่า</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#24726D;text-decoration:none}a:hover{color:#13303A}
+.glass{background:rgba(255,255,255,var(--g,.5));-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 24px 48px -32px rgba(19,48,58,.45)}
+.pane{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.55)}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #13303A;outline-offset:2px}
+.num{font-family:'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+.press{transition:transform .15s ease,background-color .2s ease}.press:active{transform:scale(.95)}
+.field{width:100%;box-sizing:border-box;height:46px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.6);font-family:inherit;font-size:15px;color:#13303A}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div ref="{{setRoot}}" onPointerMove="{{move}}" style="--g: {{glass}}; --mx: 70%; --my: 20%; position: relative; min-height: 100vh; overflow: hidden; font-family: 'Anuphan', sans-serif; color: #13303A; background: linear-gradient(180deg, #B9CFDF 0%, #EBE9EE 100%)">
+<div aria-hidden="true" style="position: absolute; left: 58%; top: 70%; width: 620px; height: 620px; margin-left: -310px; margin-top: -310px; border-radius: 50%; background: radial-gradient(circle, rgba(255,196,110,0.4) 0%, rgba(255,214,150,0.18) 38%, rgba(255,214,150,0) 68%); pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; left: -160px; bottom: -220px; width: 760px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, rgba(82,168,160,0.42), rgba(82,168,160,0)); pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(340px circle at var(--mx) var(--my), rgba(255,255,255,0.55), rgba(255,255,255,0) 70%); pointer-events: none"></div>
+
+<div style="position: relative; max-width: 1340px; margin: 0 auto; box-sizing: border-box; padding: 24px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<nav class="glass" aria-label="เมนูหลัก" style="flex: 1 1 200px; max-width: 100%; border-radius: 28px; padding: 20px 14px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#E9A23B"></circle><path d="M9 16.5l4 4 8-9" fill="none" stroke="#13303A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-size: 19px; font-weight: 700">Quest Life</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+<a href="{{n.href}}" class="press" aria-current="{{n.current}}" style="flex: 1 1 150px; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 14px; font-size: 15px; font-weight: {{n.weight}}; color: {{n.color}}; background: {{n.bg}}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"></path></svg>{{n.label}}
+</a>
+</sc-for>
+</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<h1 style="flex: 1 1 100%; margin: 0; padding: 8px 6px 0; font-size: 36px; font-weight: 700; letter-spacing: -0.5px">ตั้งค่า</h1>
+
+<div style="flex: 999 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<section class="glass" aria-labelledby="look-h" style="border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<h2 id="look-h" style="margin: 0; font-size: 20px; font-weight: 700">หน้าตา</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 18px">
+<fieldset style="margin: 0; padding: 0; border: 0">
+<legend style="font-size: 14px; font-weight: 600; margin-bottom: 8px">ธีม</legend>
+<div style="display: flex; padding: 4px; gap: 4px; border-radius: 16px; background: rgba(19,48,58,0.08)">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="3">
+<button type="button" class="press" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="flex: 1; height: 40px; border-radius: 12px; border: 0; font-size: 14px; font-weight: 600; color: {{t.color}}; background: {{t.bg}}">{{t.label}}</button>
+</sc-for>
+</div>
+</fieldset>
+<fieldset style="margin: 0; padding: 0; border: 0">
+<legend style="font-size: 14px; font-weight: 600; margin-bottom: 8px">สีหลัก</legend>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{accents}}" as="a" hint-placeholder-count="6">
+<button type="button" class="press" onClick="{{a.pick}}" aria-pressed="{{a.on}}" aria-label="{{a.name}}" style="width: 44px; height: 44px; border-radius: 50%; border: 3px solid {{a.ring}}; background: {{a.hex}}; box-shadow: 0 0 0 2px rgba(255,255,255,0.9) inset"></button>
+</sc-for>
+</div>
+</fieldset>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="glass-r" style="font-size: 14px; font-weight: 600">ความทึบของกระจก <span class="num" style="font-weight: 400; color: #3F5965">{{glassPct}}</span></label>
+<input id="glass-r" type="range" min="25" max="80" step="5" value="{{glassInt}}" onChange="{{setGlass}}" style="width: 100%; accent-color: {{accent}}; height: 28px">
+</div>
+</div>
+<div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600">ตัวอย่าง</span>
+<div style="flex: 1; min-height: 200px; border-radius: 22px; padding: 18px; background: {{pv.sky}}; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end">
+<div aria-hidden="true" style="position: absolute; right: -40px; top: -40px; width: 200px; height: 200px; border-radius: 50%; background: {{pv.sun}}"></div>
+<div style="position: relative; border-radius: 18px; padding: 14px; background: {{pv.glass}}; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid {{pv.edge}}; color: {{pv.ink}}; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; color: {{pv.soft}}">ชีววิทยา</span>
+<span style="font-size: 16px; font-weight: 600">อ่านชีวะ บทระบบประสาท</span>
+<div style="height: 6px; border-radius: 99px; background: {{pv.track}}; overflow: hidden"><div style="width: 38%; height: 100%; background: #2E8C86"></div></div>
+<span style="align-self: flex-start; height: 34px; padding: 0 14px; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center">จับเวลา</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="glass" aria-labelledby="cat-h" style="border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 id="cat-h" style="margin: 0; font-size: 20px; font-weight: 700">หมวดหมู่</h2>
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid rgba(19,48,58,0.07)">
+<span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 50%; background: {{c.color}}"></span>
+<span style="flex: 1; font-size: 16px">{{c.name}}</span>
+<span style="font-size: 13px; color: #3F5965">{{c.countText}}</span>
+<button type="button" class="press" onClick="{{c.remove}}" aria-label="{{c.removeLabel}}" style="width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent; color: #3F5965; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"></path></svg></button>
+</div>
+</sc-for>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px">
+<label for="cat-new" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">ชื่อหมวดใหม่</label>
+<input id="cat-new" class="field" value="{{newCat}}" onChange="{{typeCat}}" placeholder="ชื่อหมวดใหม่ เช่น คณิตศาสตร์" style="flex: 1 1 200px; width: auto">
+<div role="group" aria-label="สีของหมวดใหม่" style="display: flex; gap: 4px">
+<sc-for list="{{catColors}}" as="k" hint-placeholder-count="6">
+<button type="button" onClick="{{k.pick}}" aria-pressed="{{k.on}}" aria-label="{{k.name}}" style="width: 32px; height: 44px; padding: 0; border: 0; background: transparent; display: grid; place-items: center"><span style="width: 24px; height: 24px; border-radius: 50%; background: {{k.hex}}; outline: {{k.ring}}; outline-offset: 2px"></span></button>
+</sc-for>
+</div>
+<button type="button" class="press" onClick="{{addCat}}" style="height: 46px; padding: 0 18px; border-radius: 14px; border: 0; background: {{accent}}; color: #FFFFFF; font-size: 15px; font-weight: 600">เพิ่มหมวด</button>
+</div>
+</section>
+</div>
+
+<aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<section class="glass" aria-labelledby="acc-h" style="border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 id="acc-h" style="margin: 0; font-size: 20px; font-weight: 700">บัญชี</h2>
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 52px; height: 52px; border-radius: 50%; background: {{accent}}; color: #FFFFFF; display: grid; place-items: center; font-size: 22px; font-weight: 700">{{initial}}</span>
+<div style="display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 600">{{name}}</span><span style="font-size: 14px; color: #3F5965">korawit@example.com</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="disp" style="font-size: 14px; font-weight: 600">ชื่อที่แสดง</label>
+<input id="disp" class="field" value="{{name}}" onChange="{{setName}}">
+</div>
+<a href="Login.dc.html" class="press" style="height: 44px; border-radius: 14px; border: 1px solid rgba(19,48,58,0.15); background: rgba(255,255,255,0.6); color: #13303A; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">ออกจากระบบ</a>
+</section>
+
+<section class="glass" aria-labelledby="rule-h" style="border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 id="rule-h" style="margin: 0; font-size: 20px; font-weight: 700">กติกา Coins</h2>
+<fieldset style="margin: 0; padding: 0; border: 0">
+<legend style="font-size: 14px; font-weight: 600; margin-bottom: 8px">Coins เริ่มต้นตามความยาก</legend>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{diffs}}" as="d" hint-placeholder-count="3">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #3F5965">{{d.label}}<input class="field num" type="number" min="0" value="{{d.value}}" onChange="{{d.set}}"></label>
+</sc-for>
+</div>
+</fieldset>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="dstart" style="font-size: 14px; font-weight: 600">เริ่มวันใหม่ตอน</label>
+<select id="dstart" class="field" value="{{dayStart}}" onChange="{{setDayStart}}">
+<option value="00:00">เที่ยงคืน 00:00</option><option value="02:00">ตี 2 (02:00)</option><option value="04:00">ตี 4 (04:00)</option><option value="05:00">ตี 5 (05:00)</option>
+</select>
+<span style="font-size: 13px; color: #3F5965">ถ้าอ่านหนังสือเลยเที่ยงคืน เควสยังนับเป็นของวันเดิมจนถึงเวลานี้</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<span id="refund-l" style="flex: 1; font-size: 15px">ยกเลิกติ๊กแล้วคืน Coins อัตโนมัติ</span>
+<button type="button" role="switch" aria-checked="{{refundAria}}" aria-labelledby="refund-l" onClick="{{toggleRefund}}" style="width: 52px; height: 44px; border: 0; background: transparent; padding: 0; display: grid; place-items: center"><span style="width: 44px; height: 26px; border-radius: 99px; background: {{refundTrack}}; position: relative"><span style="position: absolute; top: 3px; left: {{refundKnob}}; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(19,48,58,0.3); transition: left .2s ease"></span></span></button>
+</div>
+</section>
+
+
+</aside>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"glass":{"editor":"range","default":0.5,"min":0.25,"max":0.8,"step":0.05},"$preview":{"width":1280,"height":1120}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      theme: 'light', accent: '#24726D', glass: null, name: 'กรวิชญ์', dayStart: '04:00', refund: true, wipe: false,
+      newCat: '', newColor: '#3F8FC4',
+      cats: [
+        { name: 'ชีววิทยา', color: '#2E8C86', n: 1 }, { name: 'ฟิสิกส์', color: '#5B6FD1', n: 1 }, { name: 'เคมี', color: '#7A63C4', n: 1 },
+        { name: 'ภาษาอังกฤษ', color: '#C25D78', n: 1 }, { name: 'สุขภาพ', color: '#D08A2E', n: 2 }
+      ],
+      diffs: { easy: 5, mid: 10, hard: 20 }
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const accent = s.accent;
+    const glass = s.glass ?? this.props.glass ?? 0.5;
+    const icons = {
+      today: 'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8',
+      cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', quest: 'M5 4h14v6l-7 10-7-10zM5 10h14',
+      reward: 'M4 9h16v4H4zM6 13h12v8H6zM12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z',
+      goal: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2',
+      board: 'M9 3h6l-1 6 3 3H7l3-3zM12 12v9',
+      stats: 'M5 20V11M12 20V4M19 20v-6',
+      set: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M19 12l2-1-1-3-2 .3-1.5-1.5.3-2-3-1-1 2h-1.6l-1-2-3 1 .3 2L6 7.3 4 7 3 10l2 1v2l-2 1 1 3 2-.3 1.5 1.5-.3 2 3 1 1-2h1.6l1 2 3-1-.3-2 1.5-1.5 2 .3 1-3-2-1z'
+    };
+    const pages = [['today', 'วันนี้', 'Main.dc.html'], ['cal', 'ปฏิทิน', 'Calendar.dc.html'], ['quest', 'เควส', 'Quests.dc.html'], ['goal', 'เป้าหมาย', 'Goals.dc.html'], ['reward', 'รางวัล', 'Rewards.dc.html'], ['board', 'กระดาน', 'Board.dc.html'], ['stats', 'สถิติ', 'Stats.dc.html'], ['set', 'ตั้งค่า', 'Settings.dc.html']];
+    const nav = pages.map(([k, label, href]) => ({ label, href, icon: icons[k], current: k === 'set' ? 'page' : undefined, weight: k === 'set' ? 700 : 500, color: k === 'set' ? '#FFFFFF' : '#13303A', bg: k === 'set' ? accent : 'transparent' }));
+    const themes = [['light', 'สว่าง'], ['dark', 'มืด'], ['auto', 'ตามเครื่อง']].map(([k, label]) => ({ label, on: s.theme === k ? 'true' : 'false', color: s.theme === k ? '#13303A' : '#3F5965', bg: s.theme === k ? 'rgba(255,255,255,0.9)' : 'transparent', pick: () => this.setState({ theme: k }) }));
+    const accents = [['ทะเลสาบ', '#24726D'], ['คราม', '#4256B8'], ['ม่วงอะเมทิสต์', '#7A4FB0'], ['อิฐ', '#B0524F'], ['อำพันเข้ม', '#9A6A12'], ['หินชนวน', '#3F5965']].map(([name, hex]) => ({ name: 'สีหลัก ' + name, hex, on: s.accent === hex ? 'true' : 'false', ring: s.accent === hex ? '#13303A' : 'transparent', pick: () => this.setState({ accent: hex }) }));
+    const dark = s.theme === 'dark';
+    const pv = dark
+      ? { sky: 'linear-gradient(180deg, #1B2742 0%, #2A3B57 100%)', sun: 'radial-gradient(circle, rgba(190,205,255,0.35), rgba(190,205,255,0) 65%)', glass: 'rgba(255,255,255,' + (glass * 0.25).toFixed(2) + ')', edge: 'rgba(255,255,255,0.18)', ink: '#E8F0F2', soft: '#B5C4CC', track: 'rgba(255,255,255,0.15)' }
+      : { sky: 'linear-gradient(180deg, #B9CFDF 0%, #EBE9EE 100%)', sun: 'radial-gradient(circle, rgba(255,196,110,0.55), rgba(255,196,110,0) 65%)', glass: 'rgba(255,255,255,' + glass + ')', edge: 'rgba(255,255,255,0.7)', ink: '#13303A', soft: '#3F5965', track: 'rgba(19,48,58,0.1)' };
+    const cats = s.cats.map((c) => ({ name: c.name, color: c.color, countText: c.n ? c.n + ' เควส' : 'ยังไม่มีเควส', removeLabel: 'ลบหมวด ' + c.name, remove: () => this.setState((st) => ({ cats: st.cats.filter((x) => x.name !== c.name) })) }));
+    const catColors = [['ฟ้า', '#3F8FC4'], ['เขียวมะกอก', '#6E8B3D'], ['ชมพูกุหลาบ', '#C25D78'], ['ส้มอิฐ', '#C0663A'], ['คราม', '#5B6FD1'], ['เทา', '#6B7B84']].map(([n, hex]) => ({ name: 'สี' + n, hex, on: s.newColor === hex ? 'true' : 'false', ring: s.newColor === hex ? '2px solid #13303A' : 'none', pick: () => this.setState({ newColor: hex }) }));
+    const diffs = [['easy', 'ง่าย'], ['mid', 'ปานกลาง'], ['hard', 'ยาก']].map(([k, label]) => ({ label, value: s.diffs[k], set: (e) => { const v = Math.max(0, parseInt(e.target.value || '0', 10)); this.setState((st) => ({ diffs: Object.assign({}, st.diffs, { [k]: v }) })); } }));
+    return {
+      accent, glass, nav, themes, accents, pv, cats, catColors, diffs,
+      glassInt: Math.round(glass * 100), glassPct: Math.round(glass * 100) + '%',
+      setGlass: (e) => this.setState({ glass: parseInt(e.target.value, 10) / 100 }),
+      name: s.name, initial: (s.name || '?').charAt(0), setName: (e) => this.setState({ name: e.target.value }),
+      newCat: s.newCat, typeCat: (e) => this.setState({ newCat: e.target.value }),
+      addCat: () => { const n = s.newCat.trim(); if (!n || s.cats.some((c) => c.name === n)) return; this.setState((st) => ({ cats: st.cats.concat({ name: n, color: st.newColor, n: 0 }), newCat: '' })); },
+      dayStart: s.dayStart, setDayStart: (e) => this.setState({ dayStart: e.target.value }),
+      refundAria: s.refund ? 'true' : 'false', refundTrack: s.refund ? accent : 'rgba(19,48,58,0.25)', refundKnob: s.refund ? '21px' : '3px',
+      toggleRefund: () => this.setState({ refund: !s.refund }),
+      confirming: s.wipe, notConfirming: !s.wipe, askWipe: () => this.setState({ wipe: true }), cancelWipe: () => this.setState({ wipe: false }),
+      setRoot: (el) => { this.root = el; },
+      move: (e) => { const r = this.root; if (!r) return; const b = r.getBoundingClientRect(); r.style.setProperty('--mx', (e.clientX - b.left) + 'px'); r.style.setProperty('--my', (e.clientY - b.top) + 'px'); }
+    };
+  }
+}
+</script>
+</body>
+</html>

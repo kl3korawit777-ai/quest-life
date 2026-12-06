@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Quest Life — วันนี้</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#24726D}a:hover{color:#13303A}
+.glass{background:rgba(255,255,255,var(--g,.5));-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 24px 48px -32px rgba(19,48,58,.45)}
+.pane{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.55)}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #13303A;outline-offset:2px}
+button:disabled{cursor:not-allowed;opacity:.5}
+.num{font-family:'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+.press{transition:transform .15s ease,background-color .2s ease}.press:active{transform:scale(.94)}
+@keyframes rise{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-38px)}}
+.float{animation:rise 1.3s ease-out forwards}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div ref="{{setRoot}}" onPointerMove="{{move}}" style="--g: {{glass}}; --mx: 70%; --my: 20%; position: relative; min-height: 100vh; overflow: hidden; font-family: 'Anuphan', sans-serif; color: #13303A; background: linear-gradient(180deg, {{skyTop}} 0%, {{skyBottom}} 100%); transition: background 1.4s ease">
+<div aria-hidden="true" style="position: absolute; left: 58%; top: {{sunTop}}; width: 620px; height: 620px; margin-left: -310px; margin-top: -310px; border-radius: 50%; background: radial-gradient(circle, rgba(255,196,110,{{sunAlpha}}) 0%, rgba(255,214,150,0.18) 38%, rgba(255,214,150,0) 68%); transition: top 1.6s cubic-bezier(.2,.8,.2,1), background 1.6s ease; pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; left: -160px; bottom: -220px; width: 760px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, rgba(82,168,160,0.42), rgba(82,168,160,0)); pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(340px circle at var(--mx) var(--my), rgba(255,255,255,0.55), rgba(255,255,255,0) 70%); pointer-events: none"></div>
+
+<div style="position: relative; max-width: 1340px; margin: 0 auto; box-sizing: border-box; padding: 24px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<nav class="glass" aria-label="เมนูหลัก" style="flex: 1 1 200px; max-width: 100%; border-radius: 28px; padding: 20px 14px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#E9A23B"></circle><path d="M9 16.5l4 4 8-9" fill="none" stroke="#13303A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-size: 19px; font-weight: 700; letter-spacing: -0.2px">Quest Life</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; flex-direction: row; gap: 6px">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+<a href="{{n.href}}" class="press" aria-current="{{n.current}}" style="flex: 1 1 150px; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 14px; font-size: 15px; font-weight: {{n.weight}}; color: {{n.color}}; background: {{n.bg}}; text-decoration: none">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"></path></svg>
+{{n.label}}
+</a>
+</sc-for>
+</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<div style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<header style="padding: 8px 6px 0">
+<p style="margin: 0 0 4px; font-size: 15px; color: #3F5965">{{greeting}}</p>
+<h1 style="margin: 0; font-size: 40px; line-height: 1.15; font-weight: 700; letter-spacing: -0.5px">อาทิตย์ 6 ธันวาคม</h1>
+<div style="margin-top: 16px; display: flex; align-items: center; gap: 12px">
+<div role="img" aria-label="{{dayAria}}" style="flex: 1; height: 8px; border-radius: 99px; background: rgba(19,48,58,0.12); overflow: hidden">
+<div style="width: {{dayPct}}; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #E9A23B, #F2C46B); transition: width .8s ease"></div>
+</div>
+<span style="font-size: 14px; font-weight: 600; white-space: nowrap">{{dayText}}</span>
+</div>
+</header>
+
+<section class="glass" aria-labelledby="q-h" style="border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px">
+<h2 id="q-h" style="margin: 0; font-size: 20px; font-weight: 700">เควสวันนี้</h2>
+<span style="font-size: 14px; color: #3F5965">ครบเป้าแล้วได้ Coins ทันที</span>
+</div>
+<sc-for list="{{quests}}" as="q" hint-placeholder-count="4">
+<div class="pane" style="border-radius: 18px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+<div style="flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #3F5965">
+<span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: {{q.color}}"></span>{{q.cat}}<span style="margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #13303A"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#E9A23B"></circle></svg>{{q.coins}}</span>
+</div>
+<div style="font-size: 17px; font-weight: 600; text-decoration: {{q.strike}}; opacity: {{q.fade}}">{{q.title}}</div>
+<sc-if value="{{q.hasBar}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; height: 6px; border-radius: 99px; background: rgba(19,48,58,0.1); overflow: hidden"><div style="width: {{q.pct}}; height: 100%; border-radius: 99px; background: {{q.color}}; transition: width .5s ease"></div></div>
+<span class="num" style="font-size: 14px; font-weight: 600; white-space: nowrap">{{q.progress}}</span>
+</div>
+</sc-if>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<sc-if value="{{q.isCheck}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="press" onClick="{{q.toggle}}" aria-pressed="{{q.done}}" aria-label="{{q.checkLabel}}" style="width: 48px; height: 48px; border-radius: 50%; border: 2px solid {{q.ring}}; background: {{q.checkBg}}; display: grid; place-items: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{q.tick}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</button>
+</sc-if>
+<sc-if value="{{q.isCount}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="press" onClick="{{q.dec}}" aria-label="ลดหนึ่งข้อ" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid rgba(19,48,58,0.15); background: rgba(255,255,255,0.6); font-size: 20px; color: #13303A">−</button>
+<button type="button" class="press" onClick="{{q.inc}}" style="min-width: 64px; height: 44px; padding: 0 14px; border-radius: 14px; border: 0; background: {{accent}}; color: #FFFFFF; font-size: 15px; font-weight: 600">+1 ข้อ</button>
+</sc-if>
+<sc-if value="{{q.isMinutes}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="press" onClick="{{q.addMin}}" style="height: 44px; padding: 0 12px; border-radius: 14px; border: 1px solid rgba(19,48,58,0.15); background: rgba(255,255,255,0.6); font-size: 14px; font-weight: 600; color: #13303A">+15 นาที</button>
+<button type="button" class="press" onClick="{{timerToggle}}" aria-label="{{timerAria}}" style="height: 44px; padding: 0 16px; border-radius: 14px; border: 0; background: {{timerBtnBg}}; color: #FFFFFF; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{timerIcon}}"></path></svg>{{timerBtnText}}
+</button>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</section>
+
+<section class="glass" aria-labelledby="t-h" style="border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px">
+<h2 id="t-h" style="margin: 0; font-size: 20px; font-weight: 700">งานที่ต้องทำ</h2>
+<span style="font-size: 14px; color: #3F5965">เหลือ {{tasksLeft}} งาน</span>
+</div>
+<form onSubmit="{{addTask}}" style="display: flex; gap: 8px; margin-bottom: 4px">
+<label for="new-task" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">ชื่องานใหม่</label>
+<input id="new-task" value="{{newTask}}" onChange="{{typeTask}}" placeholder="พิมพ์งานใหม่ แล้วกดเพิ่ม" style="flex: 1; min-width: 0; height: 46px; padding: 0 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.8); background: rgba(255,255,255,0.55); font-family: inherit; font-size: 15px; color: #13303A">
+<button type="submit" class="press" style="height: 46px; padding: 0 18px; border-radius: 14px; border: 0; background: {{accent}}; color: #FFFFFF; font-size: 15px; font-weight: 600">เพิ่มงาน</button>
+</form>
+<sc-for list="{{tasks}}" as="t" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 6px; border-radius: 14px">
+<button type="button" class="press" onClick="{{t.toggle}}" aria-pressed="{{t.done}}" aria-label="{{t.label}}" style="flex: none; width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent; display: grid; place-items: center">
+<span style="width: 24px; height: 24px; border-radius: 8px; border: 2px solid {{t.ring}}; background: {{t.bg}}; display: grid; place-items: center; transition: background .2s ease"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+</button>
+<span style="flex: 1; min-width: 0; font-size: 16px; text-decoration: {{t.strike}}; opacity: {{t.fade}}">{{t.title}}</span>
+<span style="font-size: 13px; color: {{t.dueColor}}; white-space: nowrap">{{t.due}}</span>
+<span style="display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; white-space: nowrap"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#E9A23B"></circle></svg>{{t.coins}}</span>
+</div>
+</sc-for>
+</section>
+</div>
+
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<section class="glass" aria-label="กระเป๋า Coins" style="position: relative; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 15px; color: #3F5965">Coins ของคุณ</span>
+<div style="display: flex; align-items: center; gap: 12px">
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#E9A23B"></circle><circle cx="22" cy="22" r="13.5" fill="none" stroke="#C7832A" stroke-width="2.5"></circle><circle cx="22" cy="22" r="20" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2"></circle></svg>
+<span class="num" aria-live="polite" style="font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: -2px; transform: scale({{coinScale}}); transform-origin: left center; transition: transform .25s ease">{{coins}}</span>
+</div>
+<span style="font-size: 14px; color: #3F5965">วันนี้ได้มา <span class="num" style="font-weight: 700; color: #13303A">+{{todayGain}}</span></span>
+<div aria-hidden="true" style="position: absolute; left: 150px; top: 44px; pointer-events: none">
+<sc-for list="{{floats}}" as="f" hint-placeholder-count="0">
+<div class="float num" style="position: absolute; left: 0; top: 0; font-size: 22px; font-weight: 700; color: {{f.color}}; white-space: nowrap">{{f.text}}</div>
+</sc-for>
+</div>
+</section>
+
+<section class="glass" aria-labelledby="tm-h" style="border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<h2 id="tm-h" style="margin: 0; font-size: 17px; font-weight: 700">จับเวลา</h2>
+<span style="font-size: 14px; color: #3F5965">อ่านชีวะ บทระบบประสาท</span>
+<span class="num" role="timer" style="font-size: 52px; line-height: 1.05; font-weight: 600; letter-spacing: -1px; color: {{timerColor}}">{{timerText}}</span>
+<button type="button" class="press" onClick="{{timerToggle}}" style="height: 48px; border-radius: 16px; border: 0; background: {{timerBtnBg}}; color: #FFFFFF; font-size: 16px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{timerIcon}}"></path></svg>{{timerPanelText}}
+</button>
+<span style="font-size: 13px; color: #3F5965">ทุก 1 นาทีที่จับเวลาจะบันทึกเข้าเควสอ่านชีวะให้อัตโนมัติ</span>
+</section>
+
+<section class="glass" aria-labelledby="r-h" style="border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 id="r-h" style="margin: 0; font-size: 17px; font-weight: 700">รางวัลที่ใกล้แลกได้</h2>
+<sc-for list="{{rewards}}" as="r" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex: 1; min-width: 0; font-size: 16px; font-weight: 600">{{r.title}}</span>
+<button type="button" class="press" onClick="{{r.redeem}}" disabled="{{r.locked}}" style="height: 40px; min-width: 64px; padding: 0 14px; border-radius: 12px; border: 0; background: #E9A23B; color: #13303A; font-size: 14px; font-weight: 700">แลก</button>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; height: 6px; border-radius: 99px; background: rgba(19,48,58,0.1); overflow: hidden"><div style="width: {{r.pct}}; height: 100%; border-radius: 99px; background: #E9A23B; transition: width .5s ease"></div></div>
+<span class="num" style="font-size: 13px; font-weight: 600; white-space: nowrap">{{r.progress}}</span>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{hasRedeemed}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; color: #3F5965">แลกแล้ววันนี้: {{redeemedText}}</p>
+</sc-if>
+</section>
+</aside>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#24726D","options":["#24726D","#4256B8","#7A4FB0","#B0524F"]},"glass":{"editor":"range","default":0.5,"min":0.25,"max":0.8,"step":0.05},"$preview":{"width":1280,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      coins: 120, todayGain: 10, floats: [], running: false, sec: 0, newTask: '', redeemed: [],
+      quests: [
+        { id: 'water', title: 'ดื่มน้ำให้ครบ 8 แก้ว', cat: 'สุขภาพ', color: '#D08A2E', kind: 'check', value: 0, goal: 1, coins: 5 },
+        { id: 'phys', title: 'ทำโจทย์ฟิสิกส์', cat: 'ฟิสิกส์', color: '#5B6FD1', kind: 'count', value: 3, goal: 5, coins: 15 },
+        { id: 'bio', title: 'อ่านชีวะ บทระบบประสาท', cat: 'ชีววิทยา', color: '#2E8C86', kind: 'minutes', value: 45, goal: 120, coins: 20 },
+        { id: 'vocab', title: 'ทบทวนศัพท์อังกฤษ 20 คำ', cat: 'ภาษาอังกฤษ', color: '#C25D78', kind: 'check', value: 1, goal: 1, coins: 10 }
+      ],
+      tasks: [
+        { id: 1, title: 'สรุปโน้ตชีวะ บทที่ 3', due: 'วันนี้', soon: true, coins: 10, done: false },
+        { id: 2, title: 'ส่งใบงานเคมี เรื่องกรด-เบส', due: 'พรุ่งนี้', soon: true, coins: 10, done: false },
+        { id: 3, title: 'จัดโต๊ะอ่านหนังสือ', due: '', soon: false, coins: 5, done: false },
+        { id: 4, title: 'ซื้อสมุดเล่มใหม่', due: '', soon: false, coins: 5, done: true }
+      ]
+    };
+    this.fid = 0;
+  }
+  componentDidMount() {
+    this.iv = setInterval(() => {
+      if (!this.state.running) return;
+      const sec = this.state.sec + 1;
+      this.setState({ sec });
+      if (sec % 60 === 0) this.bump('bio', 1);
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.iv); }
+  gain(amount, spend) {
+    const id = ++this.fid;
+    const f = { id, text: (amount > 0 ? '+' : '−') + Math.abs(amount), color: amount > 0 ? '#1F6B66' : '#A14B4B' };
+    this.setState((s) => ({ coins: s.coins + amount, todayGain: spend ? s.todayGain : Math.max(0, s.todayGain + amount), floats: s.floats.concat(f) }));
+    setTimeout(() => this.setState((s) => ({ floats: s.floats.filter((x) => x.id !== id) })), 1300);
+  }
+  setQuest(id, fn) {
+    const q = this.state.quests.find((x) => x.id === id);
+    const nv = Math.max(0, Math.min(q.kind === 'minutes' ? 999 : q.goal, fn(q.value)));
+    const was = q.value >= q.goal, now = nv >= q.goal;
+    this.setState((s) => ({ quests: s.quests.map((x) => (x.id === id ? Object.assign({}, x, { value: nv }) : x)) }));
+    if (!was && now) this.gain(q.coins);
+    if (was && !now) this.gain(-q.coins);
+  }
+  bump(id, n) { this.setQuest(id, (v) => v + n); }
+  mix(a, b, p) {
+    const h = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16);
+    let out = '#';
+    for (let i = 0; i < 3; i++) out += Math.round(h(a, i) + (h(b, i) - h(a, i)) * p).toString(16).padStart(2, '0');
+    return out;
+  }
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent ?? '#24726D';
+    const glass = this.props.glass ?? 0.5;
+    const doneQ = s.quests.filter((q) => q.value >= q.goal).length;
+    const p = doneQ / s.quests.length;
+    const icons = {
+      today: 'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8',
+      cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+      quest: 'M5 4h14v6l-7 10-7-10zM5 10h14',
+      reward: 'M4 9h16v4H4zM6 13h12v8H6zM12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z',
+      goal: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2',
+      board: 'M9 3h6l-1 6 3 3H7l3-3zM12 12v9',
+      stats: 'M5 20V11M12 20V4M19 20v-6',
+      set: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M19 12l2-1-1-3-2 .3-1.5-1.5.3-2-3-1-1 2h-1.6l-1-2-3 1 .3 2L6 7.3 4 7 3 10l2 1v2l-2 1 1 3 2-.3 1.5 1.5-.3 2 3 1 1-2h1.6l1 2 3-1-.3-2 1.5-1.5 2 .3 1-3-2-1z'
+    };
+    const navItems = [['today', 'วันนี้', 'Main.dc.html'], ['cal', 'ปฏิทิน', 'Calendar.dc.html'], ['quest', 'เควส', 'Quests.dc.html'], ['goal', 'เป้าหมาย', 'Goals.dc.html'], ['reward', 'รางวัล', 'Rewards.dc.html'], ['board', 'กระดาน', 'Board.dc.html'], ['stats', 'สถิติ', 'Stats.dc.html'], ['set', 'ตั้งค่า', 'Settings.dc.html']];
+    const nav = navItems.map(([k, label, href], i) => ({
+      label, href, icon: icons[k], current: i === 0 ? 'page' : undefined,
+      weight: i === 0 ? 700 : 500, color: i === 0 ? '#FFFFFF' : '#13303A',
+      bg: i === 0 ? accent : 'transparent'
+    }));
+    const quests = s.quests.map((q) => {
+      const done = q.value >= q.goal;
+      const unit = q.kind === 'minutes' ? ' นาที' : ' ข้อ';
+      return Object.assign({}, q, {
+        done: done ? 'true' : 'false',
+        isCheck: q.kind === 'check', isCount: q.kind === 'count', isMinutes: q.kind === 'minutes',
+        hasBar: q.kind !== 'check',
+        pct: Math.min(100, Math.round((q.value / q.goal) * 100)) + '%',
+        progress: q.value + '/' + q.goal + unit,
+        strike: done && q.kind === 'check' ? 'line-through' : 'none',
+        fade: done && q.kind === 'check' ? 0.6 : 1,
+        ring: done ? q.color : 'rgba(19,48,58,0.25)', checkBg: done ? q.color : 'rgba(255,255,255,0.6)',
+        tick: done ? '#FFFFFF' : 'rgba(19,48,58,0.25)',
+        checkLabel: (done ? 'ยกเลิกการติ๊ก ' : 'ติ๊กว่าทำแล้ว ') + q.title,
+        toggle: () => this.setQuest(q.id, (v) => (v >= 1 ? 0 : 1)),
+        inc: () => this.bump(q.id, 1), dec: () => this.bump(q.id, -1), addMin: () => this.bump(q.id, 15)
+      });
+    });
+    const tasks = s.tasks.map((t) => ({
+      title: t.title, coins: t.coins, due: t.due, done: t.done ? 'true' : 'false',
+      dueColor: t.soon && !t.done ? '#9A5B12' : '#3F5965',
+      strike: t.done ? 'line-through' : 'none', fade: t.done ? 0.55 : 1,
+      ring: t.done ? accent : 'rgba(19,48,58,0.3)', bg: t.done ? accent : 'rgba(255,255,255,0.5)',
+      label: (t.done ? 'ยกเลิกการติ๊ก ' : 'ติ๊กว่าเสร็จแล้ว ') + t.title,
+      toggle: () => {
+        this.setState((st) => ({ tasks: st.tasks.map((x) => (x.id === t.id ? Object.assign({}, x, { done: !x.done }) : x)) }));
+        this.gain(t.done ? -t.coins : t.coins);
+      }
+    }));
+    const rewardList = [{ id: 'tea', title: 'ชานมไข่มุก 1 แก้ว', cost: 150 }, { id: 'series', title: 'ดูซีรีส์ 1 ตอน', cost: 200 }];
+    const rewards = rewardList.map((r) => ({
+      title: r.title, locked: s.coins < r.cost,
+      pct: Math.min(100, Math.round((s.coins / r.cost) * 100)) + '%',
+      progress: Math.min(s.coins, r.cost) + '/' + r.cost,
+      redeem: () => {
+        if (this.state.coins < r.cost) return;
+        this.gain(-r.cost, true);
+        this.setState((st) => ({ redeemed: st.redeemed.concat(r.title) }));
+      }
+    }));
+    const mm = String(Math.floor(s.sec / 60)).padStart(2, '0'), ss = String(s.sec % 60).padStart(2, '0');
+    const left = s.tasks.filter((t) => !t.done).length;
+    const greeting = doneQ === 0 ? 'ยังไม่เริ่มเควสวันนี้' : doneQ === s.quests.length ? 'ครบทุกเควสวันนี้แล้ว ฟ้าสว่างเต็มที่' : 'ฟ้าสว่างขึ้นทุกเควสที่ทำครบ';
+    return {
+      accent, glass,
+      skyTop: this.mix('#C3CCE4', '#9BD6CF', p), skyBottom: this.mix('#E7E4EF', '#F5F8EC', p),
+      sunTop: (86 - 66 * p) + '%', sunAlpha: (0.28 + 0.5 * p).toFixed(2),
+      setRoot: (el) => { this.root = el; },
+      move: (e) => {
+        const r = this.root; if (!r) return;
+        const b = r.getBoundingClientRect();
+        r.style.setProperty('--mx', (e.clientX - b.left) + 'px');
+        r.style.setProperty('--my', (e.clientY - b.top) + 'px');
+      },
+      nav, quests, tasks, rewards, floats: s.floats,
+      greeting, dayPct: Math.round(p * 100) + '%',
+      dayText: 'เควสครบ ' + doneQ + ' จาก ' + s.quests.length,
+      dayAria: 'ทำเควสครบ ' + doneQ + ' จาก ' + s.quests.length + ' เควส',
+      tasksLeft: left,
+      coins: s.coins, todayGain: s.todayGain, coinScale: s.floats.length ? 1.06 : 1,
+      timerText: mm + ':' + ss, timerColor: s.running ? '#3A4FB0' : '#13303A',
+      timerToggle: () => this.setState((st) => ({ running: !st.running })),
+      timerBtnBg: s.running ? '#3A4FB0' : '#5B6FD1',
+      timerIcon: s.running ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5l11 7-11 7z',
+      timerBtnText: s.running ? 'หยุด' : 'จับเวลา',
+      timerPanelText: s.running ? 'หยุดพัก' : (s.sec > 0 ? 'จับเวลาต่อ' : 'เริ่มจับเวลา'),
+      timerAria: s.running ? 'หยุดจับเวลาอ่านชีวะ' : 'เริ่มจับเวลาอ่านชีวะ',
+      newTask: s.newTask,
+      typeTask: (e) => this.setState({ newTask: e.target.value }),
+      addTask: (e) => {
+        e.preventDefault();
+        const title = this.state.newTask.trim(); if (!title) return;
+        this.setState((st) => ({ newTask: '', tasks: [{ id: Date.now(), title, due: '', soon: false, coins: 5, done: false }].concat(st.tasks) }));
+      },
+      hasRedeemed: s.redeemed.length > 0, redeemedText: s.redeemed.join(', ')
+    };
+  }
+}
+</script>
+</body>
+</html>

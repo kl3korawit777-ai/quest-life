@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Quest Life — รางวัล</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#24726D;text-decoration:none}a:hover{color:#13303A}
+.glass{background:rgba(255,255,255,var(--g,.5));-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 24px 48px -32px rgba(19,48,58,.45)}
+.pane{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.55)}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #13303A;outline-offset:2px}
+.num{font-family:'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+.press{transition:transform .15s ease,background-color .2s ease}.press:active{transform:scale(.95)}
+.field{width:100%;box-sizing:border-box;height:46px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.6);font-family:inherit;font-size:15px;color:#13303A}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div ref="{{setRoot}}" onPointerMove="{{move}}" style="--g: {{glass}}; --mx: 70%; --my: 20%; position: relative; min-height: 100vh; overflow: hidden; font-family: 'Anuphan', sans-serif; color: #13303A; background: linear-gradient(180deg, #B9CFDF 0%, #EBE9EE 100%)">
+<div aria-hidden="true" style="position: absolute; left: 58%; top: 70%; width: 620px; height: 620px; margin-left: -310px; margin-top: -310px; border-radius: 50%; background: radial-gradient(circle, rgba(255,196,110,0.4) 0%, rgba(255,214,150,0.18) 38%, rgba(255,214,150,0) 68%); pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; left: -160px; bottom: -220px; width: 760px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, rgba(82,168,160,0.42), rgba(82,168,160,0)); pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(340px circle at var(--mx) var(--my), rgba(255,255,255,0.55), rgba(255,255,255,0) 70%); pointer-events: none"></div>
+
+<div style="position: relative; max-width: 1340px; margin: 0 auto; box-sizing: border-box; padding: 24px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<nav class="glass" aria-label="เมนูหลัก" style="flex: 1 1 200px; max-width: 100%; border-radius: 28px; padding: 20px 14px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#E9A23B"></circle><path d="M9 16.5l4 4 8-9" fill="none" stroke="#13303A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-size: 19px; font-weight: 700">Quest Life</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
+<a href="{{n.href}}" class="press" aria-current="{{n.current}}" style="flex: 1 1 150px; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 14px; font-size: 15px; font-weight: {{n.weight}}; color: {{n.color}}; background: {{n.bg}}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"></path></svg>{{n.label}}
+</a>
+</sc-for>
+</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<section class="glass" aria-labelledby="w-h" style="border-radius: 28px; padding: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+<div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px">
+<h1 id="w-h" style="margin: 0; font-size: 16px; font-weight: 600; color: #3F5965">Coins คงเหลือ</h1>
+<div style="display: flex; align-items: center; gap: 12px">
+<svg width="48" height="48" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#E9A23B"></circle><circle cx="22" cy="22" r="13.5" fill="none" stroke="#C7832A" stroke-width="2.5"></circle><circle cx="22" cy="22" r="20" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2"></circle></svg>
+<span class="num" aria-live="polite" style="font-size: 72px; line-height: 1; font-weight: 700; letter-spacing: -2px">{{coins}}</span>
+</div>
+</div>
+<div style="display: flex; gap: 10px">
+<div class="pane" style="border-radius: 18px; padding: 14px 18px; display: flex; flex-direction: column; gap: 2px"><span class="num" style="font-size: 24px; font-weight: 700; color: #1F6B66">+{{earned}}</span><span style="font-size: 13px; color: #3F5965">ได้มาทั้งหมด</span></div>
+<div class="pane" style="border-radius: 18px; padding: 14px 18px; display: flex; flex-direction: column; gap: 2px"><span class="num" style="font-size: 24px; font-weight: 700">−{{spent}}</span><span style="font-size: 13px; color: #3F5965">ใช้แลกไปแล้ว</span></div>
+</div>
+</section>
+
+<section class="glass" aria-labelledby="shop-h" style="border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px">
+<h2 id="shop-h" style="margin: 0; font-size: 20px; font-weight: 700">ร้านรางวัลของคุณ</h2>
+<span style="font-size: 14px; color: #3F5965">แลกได้ตอนนี้ {{affordable}} อย่าง</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<sc-for list="{{rewards}}" as="r" hint-placeholder-count="6">
+<div class="pane" style="flex: 1 1 200px; min-width: 0; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; opacity: {{r.fade}}">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 16px; background: rgba(233,162,59,0.18); display: grid; place-items: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9A5B12" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{r.icon}}"></path></svg></span>
+<span style="font-size: 12px; font-weight: 600; color: #3F5965; padding: 4px 10px; border-radius: 99px; background: rgba(19,48,58,0.07)">{{r.typeText}}</span>
+</div>
+<span style="font-size: 16px; font-weight: 600; min-height: 44px">{{r.title}}</span>
+<div style="display: flex; align-items: center; gap: 8px">
+<div style="flex: 1; height: 6px; border-radius: 99px; background: rgba(19,48,58,0.1); overflow: hidden"><div style="width: {{r.pct}}; height: 100%; border-radius: 99px; background: #E9A23B"></div></div>
+<span class="num" style="font-size: 14px; font-weight: 700; white-space: nowrap">{{r.cost}}</span>
+</div>
+<sc-if value="{{r.asking}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px">ใช้ {{r.cost}} Coins แลก?</span>
+<div style="display: flex; gap: 6px">
+<button type="button" class="press" onClick="{{r.confirm}}" style="flex: 1; height: 40px; border-radius: 12px; border: 0; background: #E9A23B; color: #13303A; font-size: 14px; font-weight: 700">ยืนยันแลก</button>
+<button type="button" class="press" onClick="{{r.cancel}}" style="height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(19,48,58,0.15); background: rgba(255,255,255,0.6); color: #13303A; font-size: 14px">ยกเลิก</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{r.notAsking}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="press" onClick="{{r.ask}}" disabled="{{r.locked}}" style="height: 40px; border-radius: 12px; border: 0; background: {{r.btnBg}}; color: #13303A; font-size: 14px; font-weight: 700">{{r.btnText}}</button>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+
+<aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<section class="glass" aria-labelledby="add-h" style="border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 id="add-h" style="margin: 0; font-size: 18px; font-weight: 700">เพิ่มรางวัล</h2>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="r-name" style="font-size: 14px; font-weight: 600">ชื่อรางวัล</label>
+<input id="r-name" class="field" value="{{f.title}}" onChange="{{setTitle}}" placeholder="เช่น ไปคาเฟ่วันอาทิตย์">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="r-cost" style="font-size: 14px; font-weight: 600">ราคา (Coins)</label>
+<input id="r-cost" class="field num" type="number" min="1" value="{{f.cost}}" onChange="{{setCost}}">
+</div>
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="font-size: 14px; font-weight: 600; margin-bottom: 6px">แลกได้</legend>
+<div style="display: flex; padding: 4px; gap: 4px; border-radius: 16px; background: rgba(19,48,58,0.08)">
+<sc-for list="{{types}}" as="t" hint-placeholder-count="3">
+<button type="button" class="press" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="flex: 1; min-height: 40px; padding: 0 6px; border-radius: 12px; border: 0; font-size: 13px; font-weight: 600; color: {{t.color}}; background: {{t.bg}}">{{t.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{showStock}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px"><input class="field num" type="number" min="1" value="{{f.stock}}" onChange="{{setStock}}" aria-label="จำนวนครั้งที่แลกได้" style="width: 90px"><span style="font-size: 15px">ครั้ง</span></div>
+</sc-if>
+</fieldset>
+<fieldset style="margin: 0; padding: 0; border: 0">
+<legend style="font-size: 14px; font-weight: 600; margin-bottom: 8px">ไอคอน</legend>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{iconChoices}}" as="i" hint-placeholder-count="6">
+<button type="button" class="press" onClick="{{i.pick}}" aria-pressed="{{i.on}}" aria-label="{{i.name}}" style="height: 44px; border-radius: 12px; border: {{i.border}}; background: rgba(255,255,255,0.6); display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#13303A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{i.d}}"></path></svg></button>
+</sc-for>
+</div>
+</fieldset>
+<button type="button" class="press" onClick="{{add}}" style="height: 48px; border-radius: 16px; border: 0; background: {{accent}}; color: #FFFFFF; font-size: 16px; font-weight: 600">เพิ่มรางวัล</button>
+<sc-if value="{{hasMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; font-size: 14px; font-weight: 600; color: {{msgColor}}">{{msg}}</p></sc-if>
+</section>
+
+<section class="glass" aria-labelledby="lg-h" style="border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 6px">
+<h2 id="lg-h" style="margin: 0 0 6px; font-size: 18px; font-weight: 700">ประวัติ Coins</h2>
+<sc-for list="{{ledger}}" as="l" hint-placeholder-count="7">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 42px; border-bottom: 1px solid rgba(19,48,58,0.07)">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px">{{l.label}}</span><span style="font-size: 12px; color: #3F5965">{{l.when}}</span></span>
+<span class="num" style="font-size: 15px; font-weight: 700; color: {{l.color}}">{{l.amt}}</span>
+</div>
+</sc-for>
+</section>
+</aside>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#24726D","options":["#24726D","#4256B8","#7A4FB0","#B0524F"]},"glass":{"editor":"range","default":0.5,"min":0.25,"max":0.8,"step":0.05},"$preview":{"width":1280,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.icons = {
+      cup: ['แก้วเครื่องดื่ม', 'M6 8h12l-1.5 12h-9zM5 8h14M12 8V4l3-1'],
+      play: ['ดูวิดีโอ', 'M4 5h16v12H4zM10 9l5 2-5 2zM8 21h8'],
+      game: ['เกม', 'M6 9h12a4 4 0 0 1 0 8c-2 0-3-2-6-2s-4 2-6 2a4 4 0 0 1 0-8zM8 11v4M6 13h4M16 12h.01M18 14h.01'],
+      moon: ['พักผ่อน', 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
+      bag: ['ซื้อของ', 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2'],
+      food: ['ของกิน', 'M12 3L3 20h18zM9 14h.01M14 16h.01M12 10h.01']
+    };
+    this.state = {
+      coins: 135, earned: 2480, spent: 2345, asking: null, msg: '',
+      form: { title: '', cost: 200, type: 'repeat', stock: 3, icon: 'cup' },
+      rewards: [
+        { id: 1, title: 'ชานมไข่มุก 1 แก้ว', cost: 150, type: 'repeat', stock: 0, icon: 'cup' },
+        { id: 2, title: 'ดูซีรีส์ 1 ตอน', cost: 200, type: 'repeat', stock: 0, icon: 'play' },
+        { id: 3, title: 'ส้มตำมื้อพิเศษ', cost: 250, type: 'repeat', stock: 0, icon: 'food' },
+        { id: 4, title: 'เล่นเกม 1 ชั่วโมง', cost: 300, type: 'repeat', stock: 0, icon: 'game' },
+        { id: 5, title: 'ตื่นสายวันเสาร์', cost: 400, type: 'stock', stock: 2, icon: 'moon' },
+        { id: 6, title: 'ซื้อหนังสือการ์ตูน 1 เล่ม', cost: 600, type: 'once', stock: 1, icon: 'bag' }
+      ],
+      ledger: [
+        { label: 'ทบทวนศัพท์อังกฤษครบ', when: 'วันนี้ 07:10', amt: 10 },
+        { label: 'แลกชานมไข่มุก 1 แก้ว', when: 'เมื่อวาน 16:45', amt: -150 },
+        { label: 'อ่านชีวะครบ 120 นาที', when: 'เมื่อวาน 22:30', amt: 20 },
+        { label: 'ทำโจทย์ฟิสิกส์ครบ 5 ข้อ', when: 'เมื่อวาน 20:05', amt: 15 },
+        { label: 'ส่งใบงานคณิต', when: '4 ธ.ค. 18:20', amt: 10 },
+        { label: 'แลกดูซีรีส์ 1 ตอน', when: '3 ธ.ค. 21:00', amt: -200 },
+        { label: 'ดื่มน้ำครบ 8 แก้ว', when: '3 ธ.ค. 19:40', amt: 5 }
+      ]
+    };
+    this.nextId = 7;
+  }
+  updForm(patch) { this.setState((s) => ({ form: Object.assign({}, s.form, patch), msg: '' })); }
+  renderVals() {
+    const s = this.state, f = s.form;
+    const accent = this.props.accent ?? '#24726D';
+    const icons = {
+      today: 'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8',
+      cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', quest: 'M5 4h14v6l-7 10-7-10zM5 10h14',
+      reward: 'M4 9h16v4H4zM6 13h12v8H6zM12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z',
+      goal: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2',
+      board: 'M9 3h6l-1 6 3 3H7l3-3zM12 12v9',
+      stats: 'M5 20V11M12 20V4M19 20v-6',
+      set: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M19 12l2-1-1-3-2 .3-1.5-1.5.3-2-3-1-1 2h-1.6l-1-2-3 1 .3 2L6 7.3 4 7 3 10l2 1v2l-2 1 1 3 2-.3 1.5 1.5-.3 2 3 1 1-2h1.6l1 2 3-1-.3-2 1.5-1.5 2 .3 1-3-2-1z'
+    };
+    const pages = [['today', 'วันนี้', 'Main.dc.html'], ['cal', 'ปฏิทิน', 'Calendar.dc.html'], ['quest', 'เควส', 'Quests.dc.html'], ['goal', 'เป้าหมาย', 'Goals.dc.html'], ['reward', 'รางวัล', 'Rewards.dc.html'], ['board', 'กระดาน', 'Board.dc.html'], ['stats', 'สถิติ', 'Stats.dc.html'], ['set', 'ตั้งค่า', 'Settings.dc.html']];
+    const nav = pages.map(([k, label, href]) => ({ label, href, icon: icons[k], current: k === 'reward' ? 'page' : undefined, weight: k === 'reward' ? 700 : 500, color: k === 'reward' ? '#FFFFFF' : '#13303A', bg: k === 'reward' ? accent : 'transparent' }));
+    const rewards = s.rewards.map((r) => {
+      const soldOut = r.type !== 'repeat' && r.stock <= 0;
+      const short = s.coins < r.cost;
+      return {
+        title: r.title, cost: r.cost, icon: this.icons[r.icon][1],
+        typeText: r.type === 'repeat' ? 'แลกได้เรื่อย ๆ' : soldOut ? 'แลกครบแล้ว' : r.type === 'once' ? 'ครั้งเดียว' : 'เหลือ ' + r.stock + ' ครั้ง',
+        pct: Math.min(100, Math.round((s.coins / r.cost) * 100)) + '%',
+        fade: soldOut ? 0.55 : 1, locked: short || soldOut,
+        btnBg: short || soldOut ? 'rgba(19,48,58,0.08)' : '#E9A23B',
+        btnText: soldOut ? 'แลกครบแล้ว' : short ? 'ขาดอีก ' + (r.cost - s.coins) : 'แลกรางวัล',
+        asking: s.asking === r.id, notAsking: s.asking !== r.id,
+        ask: () => this.setState({ asking: r.id }),
+        cancel: () => this.setState({ asking: null }),
+        confirm: () => this.setState((st) => ({
+          asking: null, coins: st.coins - r.cost, spent: st.spent + r.cost,
+          rewards: st.rewards.map((x) => (x.id === r.id && x.type !== 'repeat' ? Object.assign({}, x, { stock: x.stock - 1 }) : x)),
+          ledger: [{ label: 'แลก' + r.title, when: 'เมื่อสักครู่', amt: -r.cost }].concat(st.ledger)
+        }))
+      };
+    });
+    const types = [['repeat', 'เรื่อย ๆ'], ['once', 'ครั้งเดียว'], ['stock', 'จำกัดจำนวน']].map(([k, label]) => ({ label, on: f.type === k ? 'true' : 'false', color: f.type === k ? '#13303A' : '#3F5965', bg: f.type === k ? 'rgba(255,255,255,0.9)' : 'transparent', pick: () => this.updForm({ type: k }) }));
+    const iconChoices = Object.keys(this.icons).map((k) => ({ name: this.icons[k][0], d: this.icons[k][1], on: f.icon === k ? 'true' : 'false', border: f.icon === k ? '2px solid ' + accent : '1px solid rgba(255,255,255,0.8)', pick: () => this.updForm({ icon: k }) }));
+    const ledger = s.ledger.slice(0, 7).map((l) => ({ label: l.label, when: l.when, amt: (l.amt > 0 ? '+' : '−') + Math.abs(l.amt), color: l.amt > 0 ? '#1F6B66' : '#13303A' }));
+    return {
+      accent, glass: this.props.glass ?? 0.5, nav, rewards, types, iconChoices, ledger, f,
+      coins: s.coins, earned: s.earned.toLocaleString('en-US'), spent: s.spent.toLocaleString('en-US'),
+      affordable: s.rewards.filter((r) => s.coins >= r.cost && !(r.type !== 'repeat' && r.stock <= 0)).length,
+      showStock: f.type === 'stock',
+      hasMsg: !!s.msg, msg: s.msg, msgColor: s.msg === 'ตั้งชื่อรางวัลก่อนเพิ่ม' ? '#8E3B3B' : '#1F6B66',
+      setTitle: (e) => this.updForm({ title: e.target.value }),
+      setCost: (e) => this.updForm({ cost: Math.max(1, parseInt(e.target.value || '1', 10)) }),
+      setStock: (e) => this.updForm({ stock: Math.max(1, parseInt(e.target.value || '1', 10)) }),
+      add: () => {
+        if (!f.title.trim()) { this.setState({ msg: 'ตั้งชื่อรางวัลก่อนเพิ่ม' }); return; }
+        const r = { id: this.nextId++, title: f.title.trim(), cost: f.cost, type: f.type, stock: f.type === 'once' ? 1 : f.type === 'stock' ? f.stock : 0, icon: f.icon };
+        this.setState((st) => ({ rewards: st.rewards.concat(r), form: Object.assign({}, st.form, { title: '' }), msg: 'เพิ่ม "' + r.title + '" ในร้านแล้ว' }));
+      },
+      setRoot: (el) => { this.root = el; },
+      move: (e) => { const r = this.root; if (!r) return; const b = r.getBoundingClientRect(); r.style.setProperty('--mx', (e.clientX - b.left) + 'px'); r.style.setProperty('--my', (e.clientY - b.top) + 'px'); }
+    };
+  }
+}
+</script>
+</body>
+</html>

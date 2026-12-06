@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Quest Life — เป้าหมาย</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#24726D;text-decoration:none}a:hover{color:#13303A}
+.glass{background:rgba(255,255,255,var(--g,.5));-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 24px 48px -32px rgba(19,48,58,.45)}
+.pane{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.6)}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #13303A;outline-offset:2px}
+.num{font-family:'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+.press{transition:transform .15s ease,background-color .2s ease}.press:active{transform:scale(.94)}
+.field{box-sizing:border-box;height:46px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.62);font-family:inherit;font-size:15px;color:#13303A}
+.card .del{opacity:0;transition:opacity .2s}.card:hover .del,.card:focus-within .del{opacity:1}
+@keyframes rise{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-36px)}}.float{animation:rise 1.3s ease-out forwards}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div ref="{{setRoot}}" onPointerMove="{{move}}" style="--g: {{glass}}; --mx: 70%; --my: 20%; position: relative; min-height: 100vh; overflow: hidden; font-family: 'Anuphan', sans-serif; color: #13303A; background: linear-gradient(180deg, #B9CFDF 0%, #EBE9EE 100%)">
+<div aria-hidden="true" style="position: absolute; left: 58%; top: 70%; width: 620px; height: 620px; margin-left: -310px; margin-top: -310px; border-radius: 50%; background: radial-gradient(circle, rgba(255,196,110,0.4) 0%, rgba(255,214,150,0.18) 38%, rgba(255,214,150,0) 68%); pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; left: -160px; bottom: -220px; width: 760px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, rgba(82,168,160,0.42), rgba(82,168,160,0)); pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(340px circle at var(--mx) var(--my), rgba(255,255,255,0.55), rgba(255,255,255,0) 70%); pointer-events: none"></div>
+
+<div style="position: relative; max-width: 1340px; margin: 0 auto; box-sizing: border-box; padding: 24px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<nav class="glass" aria-label="เมนูหลัก" style="flex: 1 1 200px; max-width: 100%; border-radius: 28px; padding: 20px 14px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#E9A23B"></circle><path d="M9 16.5l4 4 8-9" fill="none" stroke="#13303A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="font-size: 19px; font-weight: 700">Quest Life</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="8">
+<a href="{{n.href}}" class="press" aria-current="{{n.current}}" style="flex: 1 1 150px; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 14px; font-size: 15px; font-weight: {{n.weight}}; color: {{n.color}}; background: {{n.bg}}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"></path></svg>{{n.label}}
+</a>
+</sc-for>
+</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; padding: 8px 6px 0">
+<div style="flex: 1 1 320px">
+<h1 style="margin: 0; font-size: 36px; font-weight: 700; letter-spacing: -0.5px">เป้าหมาย</h1>
+<p style="margin: 4px 0 0; font-size: 15px; color: #3F5965">{{summary}}</p>
+<sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 2px 0 0; font-size: 15px">ใกล้กำหนดที่สุด: <strong style="font-weight: 600">{{nextTitle}}</strong> <span style="color: {{nextColor}}; font-weight: 600">{{nextLeft}}</span></p>
+</sc-if>
+</div>
+<div class="glass" style="position: relative; border-radius: 18px; padding: 10px 16px; display: flex; align-items: center; gap: 10px">
+<svg width="28" height="28" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#E9A23B"></circle><circle cx="22" cy="22" r="13.5" fill="none" stroke="#C7832A" stroke-width="2.5"></circle></svg>
+<span class="num" aria-live="polite" style="font-size: 28px; font-weight: 700">{{coins}}</span><span style="font-size: 13px; color: #3F5965">Coins</span>
+<div aria-hidden="true" style="position: absolute; right: 24px; top: 2px; pointer-events: none">
+<sc-for list="{{floats}}" as="f" hint-placeholder-count="0"><div class="float num" style="position: absolute; right: 0; top: 0; font-size: 20px; font-weight: 700; color: {{f.color}}; white-space: nowrap">{{f.text}}</div></sc-for>
+</div>
+</div>
+</div>
+
+<form class="glass" onSubmit="{{add}}" aria-labelledby="add-h" style="border-radius: 24px; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
+<h2 id="add-h" style="flex: 1 1 100%; margin: 0; font-size: 17px; font-weight: 700">เพิ่มเป้าหมาย</h2>
+<div style="flex: 3 1 240px; display: flex; flex-direction: column; gap: 6px">
+<label for="g-title" style="font-size: 14px; font-weight: 600">เป้าหมาย</label>
+<input id="g-title" class="field" value="{{f.title}}" onChange="{{setTitle}}" placeholder="เช่น อ่านชีวะครบทุกบทรอบแรก" style="width: 100%; border-color: {{titleBorder}}">
+</div>
+<fieldset style="flex: 2 1 220px; margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 6px">
+<legend style="font-size: 14px; font-weight: 600; margin-bottom: 6px">ระยะ</legend>
+<div style="display: flex; padding: 3px; gap: 3px; border-radius: 15px; background: rgba(19,48,58,0.08)">
+<sc-for list="{{horizonPicks}}" as="h" hint-placeholder-count="3">
+<button type="button" class="press" onClick="{{h.pick}}" aria-pressed="{{h.on}}" style="flex: 1; height: 40px; border-radius: 12px; border: 0; font-size: 14px; font-weight: 600; color: {{h.color}}; background: {{h.bg}}">{{h.label}}</button>
+</sc-for>
+</div>
+</fieldset>
+<div style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px">
+<label for="g-due" style="font-size: 14px; font-weight: 600">วันกำหนด (ไม่ใส่ก็ได้)</label>
+<input id="g-due" class="field num" type="date" value="{{f.due}}" onChange="{{setDue}}" style="width: 100%">
+</div>
+<div style="flex: 0 1 110px; display: flex; flex-direction: column; gap: 6px">
+<label for="g-coins" style="font-size: 14px; font-weight: 600">โบนัส Coins</label>
+<input id="g-coins" class="field num" type="number" min="0" value="{{f.coins}}" onChange="{{setCoins}}" style="width: 100%">
+</div>
+<button type="submit" class="press" style="height: 46px; padding: 0 20px; border-radius: 14px; border: 0; background: {{accent}}; color: #FFFFFF; font-size: 15px; font-weight: 600">เพิ่มเป้าหมาย</button>
+<sc-if value="{{hasMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="flex: 1 1 100%; margin: 0; font-size: 14px; font-weight: 600; color: {{msgColor}}">{{msg}}</p></sc-if>
+</form>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<sc-for list="{{columns}}" as="c" hint-placeholder-count="3">
+<section class="glass" aria-label="{{c.aria}}" style="flex: 1 1 260px; min-width: 0; border-radius: 26px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 4px">
+<span aria-hidden="true" style="width: 10px; height: 28px; border-radius: 99px; background: {{c.color}}"></span>
+<div style="flex: 1; display: flex; flex-direction: column">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700">{{c.title}}</h2>
+<span style="font-size: 13px; color: #3F5965">{{c.hint}}</span>
+</div>
+<span class="num" style="font-size: 15px; font-weight: 700; color: #3F5965">{{c.count}}</span>
+</div>
+<sc-for list="{{c.items}}" as="g" hint-placeholder-count="3">
+<div class="pane card" style="position: relative; border-radius: 18px; padding: 12px 12px 12px 10px; display: flex; align-items: flex-start; gap: 10px">
+<button type="button" class="press" onClick="{{g.toggle}}" aria-pressed="false" aria-label="{{g.checkLabel}}" style="flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; display: grid; place-items: center">
+<span style="width: 26px; height: 26px; border-radius: 50%; border: 2px solid {{c.color}}; background: rgba(255,255,255,0.6)"></span>
+</button>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-top: 2px">
+<span style="font-size: 16px; font-weight: 600; line-height: 1.4; padding-right: 26px">{{g.title}}</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+<span style="font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; color: {{g.leftColor}}; background: {{g.leftBg}}">{{g.left}}</span>
+<sc-if value="{{g.hasDate}}" hint-placeholder-val="{{ true }}"><span class="num" style="font-size: 13px; color: #3F5965">{{g.dateText}}</span></sc-if>
+<span style="margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#E9A23B"></circle></svg>+{{g.coins}}</span>
+</div>
+</div>
+<button type="button" class="del" onClick="{{g.remove}}" aria-label="{{g.delLabel}}" style="position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border-radius: 10px; border: 0; background: transparent; color: #5B6B73; display: grid; place-items: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"></path></svg></button>
+</div>
+</sc-for>
+<sc-if value="{{c.empty}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 12px 6px; font-size: 14px; line-height: 1.6; color: #3F5965">ยังไม่มีเป้า{{c.title}} เลือกระยะนี้ในฟอร์มด้านบนแล้วเพิ่มได้เลย</p>
+</sc-if>
+</section>
+</sc-for>
+</div>
+
+<section class="glass" aria-labelledby="done-h" style="border-radius: 24px; padding: 14px 18px; display: flex; flex-direction: column; gap: 8px">
+<button type="button" onClick="{{toggleDone}}" aria-expanded="{{doneOpenAria}}" aria-controls="done-list" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #13303A; text-align: left">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{chevron}}); transition: transform .2s ease"><path d="M9 5l7 7-7 7"></path></svg>
+<h2 id="done-h" style="margin: 0; font-size: 17px; font-weight: 700">สำเร็จแล้ว {{doneCount}} เป้า</h2>
+<span style="margin-left: auto; font-size: 13px; color: #3F5965">ได้โบนัสรวม <span class="num" style="font-weight: 700; color: #13303A">{{doneCoins}}</span> Coins</span>
+</button>
+<sc-if value="{{doneOpen}}" hint-placeholder-val="{{ true }}">
+<div id="done-list" style="display: flex; flex-direction: column">
+<sc-for list="{{doneItems}}" as="g" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 48px; border-top: 1px solid rgba(19,48,58,0.07)">
+<button type="button" class="press" onClick="{{g.toggle}}" aria-pressed="true" aria-label="{{g.checkLabel}}" style="flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; display: grid; place-items: center"><span style="width: 26px; height: 26px; border-radius: 50%; background: {{g.color}}; display: grid; place-items: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></button>
+<span style="flex: 1; min-width: 0; font-size: 15px; text-decoration: line-through; opacity: 0.7">{{g.title}}</span>
+<span style="font-size: 13px; color: #3F5965; white-space: nowrap">{{g.horizonText}}, สำเร็จ {{g.doneText}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#24726D","options":["#24726D","#4256B8","#7A4FB0","#B0524F"]},"glass":{"editor":"range","default":0.5,"min":0.25,"max":0.8,"step":0.05},"$preview":{"width":1280,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.H = {
+      short: { title: 'ระยะสั้น', hint: 'ภายใน 1 เดือน', color: '#52A8A0', coins: 30 },
+      mid: { title: 'ระยะกลาง', hint: '1 ถึง 6 เดือน', color: '#5B6FD1', coins: 100 },
+      long: { title: 'ระยะยาว', hint: 'มากกว่า 6 เดือน', color: '#7A63C4', coins: 300 }
+    };
+    const g = (id, title, horizon, due, coins, doneAt) => ({ id, title, horizon, due, coins, done: !!doneAt, doneAt: doneAt || '' });
+    this.state = {
+      coins: 135, floats: [], doneOpen: true, msg: '',
+      form: { title: '', horizon: 'short', due: '', coins: 30 },
+      goals: [
+        g(1, 'นอนก่อนเที่ยงคืนให้ได้ 7 วันติด', 'short', '2026-12-13', 20),
+        g(2, 'ทำข้อสอบเก่าชีวะให้ครบ 3 ชุด', 'short', '2026-12-20', 30),
+        g(3, 'สรุปเคมีอินทรีย์ให้จบ', 'short', '2026-12-31', 30),
+        g(4, 'จัดโน้ตฟิสิกส์บทคลื่นให้เรียบร้อย', 'short', '2026-12-04', 20),
+        g(5, 'อ่านชีวะครบทุกบทรอบแรก', 'mid', '2027-01-31', 100),
+        g(6, 'ทำคะแนนสอบจำลองวิทย์ได้ 70% ขึ้นไป', 'mid', '2027-02-28', 150),
+        g(7, 'ท่องศัพท์อังกฤษครบ 1,000 คำ', 'mid', '2027-03-31', 100),
+        g(8, 'เข้าเรียนคณะแพทยศาสตร์', 'long', '', 500),
+        g(9, 'ใช้ภาษาอังกฤษได้ระดับ C1', 'long', '2027-09-30', 300),
+        g(10, 'ทำสรุปชีวะ ม.5 ให้ครบทุกบท', 'short', '2026-11-30', 30, '2026-11-28'),
+        g(11, 'อ่านฟิสิกส์บทไฟฟ้าจบ', 'short', '2026-12-05', 20, '2026-12-03')
+      ]
+    };
+    this.nid = 50; this.fid = 0;
+    this.today = new Date(2026, 11, 6);
+    this.mths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  }
+  parse(s) { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  thai(s) { const d = this.parse(s); return d.getDate() + ' ' + this.mths[d.getMonth()] + ' ' + (d.getFullYear() + 543); }
+  daysLeft(s) { return Math.round((this.parse(s) - this.today) / 86400000); }
+  leftInfo(due) {
+    if (!due) return { left: 'ไม่กำหนดวัน', color: '#3F5965', bg: 'rgba(19,48,58,0.07)', n: Infinity };
+    const n = this.daysLeft(due);
+    if (n < 0) return { left: 'เลยกำหนด ' + (-n) + ' วัน', color: '#8E3B3B', bg: 'rgba(142,59,59,0.10)', n };
+    if (n === 0) return { left: 'ครบกำหนดวันนี้', color: '#8A4F0E', bg: 'rgba(233,162,59,0.2)', n };
+    if (n <= 7) return { left: 'อีก ' + n + ' วัน', color: '#8A4F0E', bg: 'rgba(233,162,59,0.2)', n };
+    return { left: 'อีก ' + n + ' วัน', color: '#1F5F5A', bg: 'rgba(82,168,160,0.16)', n };
+  }
+  gain(amount) {
+    const id = ++this.fid;
+    this.setState((s) => ({ coins: s.coins + amount, floats: s.floats.concat({ id, text: (amount > 0 ? '+' : '−') + Math.abs(amount), color: amount > 0 ? '#1F6B66' : '#A14B4B' }) }));
+    setTimeout(() => this.setState((s) => ({ floats: s.floats.filter((x) => x.id !== id) })), 1300);
+  }
+  setForm(patch) { this.setState((s) => ({ form: Object.assign({}, s.form, patch), msg: '' })); }
+  renderVals() {
+    const s = this.state, f = s.form;
+    const accent = this.props.accent ?? '#24726D';
+    const icons = {
+      today: 'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8',
+      cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', quest: 'M5 4h14v6l-7 10-7-10zM5 10h14',
+      goal: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2',
+      reward: 'M4 9h16v4H4zM6 13h12v8H6zM12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z',
+      board: 'M9 3h6l-1 6 3 3H7l3-3zM12 12v9',
+      stats: 'M5 20V11M12 20V4M19 20v-6',
+      set: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M19 12l2-1-1-3-2 .3-1.5-1.5.3-2-3-1-1 2h-1.6l-1-2-3 1 .3 2L6 7.3 4 7 3 10l2 1v2l-2 1 1 3 2-.3 1.5 1.5-.3 2 3 1 1-2h1.6l1 2 3-1-.3-2 1.5-1.5 2 .3 1-3-2-1z'
+    };
+    const pages = [['today', 'วันนี้', 'Main.dc.html'], ['cal', 'ปฏิทิน', 'Calendar.dc.html'], ['quest', 'เควส', 'Quests.dc.html'], ['goal', 'เป้าหมาย', 'Goals.dc.html'], ['reward', 'รางวัล', 'Rewards.dc.html'], ['board', 'กระดาน', 'Board.dc.html'], ['stats', 'สถิติ', 'Stats.dc.html'], ['set', 'ตั้งค่า', 'Settings.dc.html']];
+    const nav = pages.map(([k, label, href]) => ({ label, href, icon: icons[k], current: k === 'goal' ? 'page' : undefined, weight: k === 'goal' ? 700 : 500, color: k === 'goal' ? '#FFFFFF' : '#13303A', bg: k === 'goal' ? accent : 'transparent' }));
+    const toggle = (gl) => () => {
+      const nowDone = !gl.done;
+      this.setState((st) => ({ goals: st.goals.map((x) => (x.id === gl.id ? Object.assign({}, x, { done: nowDone, doneAt: nowDone ? '2026-12-06' : '' }) : x)) }));
+      this.gain(nowDone ? gl.coins : -gl.coins);
+    };
+    const open = s.goals.filter((x) => !x.done);
+    const columns = ['short', 'mid', 'long'].map((h) => {
+      const list = open.filter((x) => x.horizon === h).sort((a, b) => this.leftInfo(a.due).n - this.leftInfo(b.due).n);
+      return {
+        title: this.H[h].title, hint: this.H[h].hint, color: this.H[h].color, count: list.length, empty: list.length === 0,
+        aria: 'เป้าหมาย' + this.H[h].title,
+        items: list.map((gl) => {
+          const L = this.leftInfo(gl.due);
+          return {
+            title: gl.title, coins: gl.coins, left: L.left, leftColor: L.color, leftBg: L.bg,
+            hasDate: !!gl.due, dateText: gl.due ? this.thai(gl.due) : '',
+            checkLabel: 'ติ๊กว่าทำเป้าหมายสำเร็จ ' + gl.title + ' ได้ ' + gl.coins + ' Coins',
+            delLabel: 'ลบเป้าหมาย ' + gl.title,
+            toggle: toggle(gl),
+            remove: () => this.setState((st) => ({ goals: st.goals.filter((x) => x.id !== gl.id) }))
+          };
+        })
+      };
+    });
+    const done = s.goals.filter((x) => x.done);
+    const doneItems = done.map((gl) => ({ title: gl.title, color: this.H[gl.horizon].color, horizonText: this.H[gl.horizon].title, doneText: this.thai(gl.doneAt), checkLabel: 'ยกเลิกการติ๊ก ' + gl.title + ' คืน ' + gl.coins + ' Coins', toggle: toggle(gl) }));
+    const dated = open.filter((x) => x.due && this.daysLeft(x.due) >= 0).sort((a, b) => this.daysLeft(a.due) - this.daysLeft(b.due));
+    const next = dated[0];
+    const horizonPicks = ['short', 'mid', 'long'].map((h) => ({ label: this.H[h].title.replace('ระยะ', ''), on: f.horizon === h ? 'true' : 'false', color: f.horizon === h ? '#13303A' : '#3F5965', bg: f.horizon === h ? 'rgba(255,255,255,0.92)' : 'transparent', pick: () => this.setForm({ horizon: h, coins: this.H[h].coins }) }));
+    return {
+      accent, glass: this.props.glass ?? 0.5, nav, columns, horizonPicks, f,
+      coins: s.coins, floats: s.floats,
+      summary: 'สำเร็จแล้ว ' + done.length + ' จาก ' + s.goals.length + ' เป้า ติ๊กเมื่อทำสำเร็จแล้วรับโบนัส Coins ทันที',
+      hasNext: !!next, nextTitle: next ? next.title : '', nextLeft: next ? this.leftInfo(next.due).left : '', nextColor: next ? this.leftInfo(next.due).color : '#3F5965',
+      doneItems, doneCount: done.length, doneCoins: done.reduce((a, x) => a + x.coins, 0),
+      doneOpen: s.doneOpen, doneOpenAria: s.doneOpen ? 'true' : 'false', chevron: s.doneOpen ? '90deg' : '0deg',
+      toggleDone: () => this.setState({ doneOpen: !s.doneOpen }),
+      setTitle: (e) => this.setForm({ title: e.target.value }),
+      setDue: (e) => this.setForm({ due: e.target.value }),
+      setCoins: (e) => this.setForm({ coins: Math.max(0, parseInt(e.target.value || '0', 10)) }),
+      titleBorder: s.msg === 'ตั้งชื่อเป้าหมายก่อนเพิ่ม' ? '#B04A4A' : 'rgba(255,255,255,0.85)',
+      hasMsg: !!s.msg, msg: s.msg, msgColor: s.msg === 'ตั้งชื่อเป้าหมายก่อนเพิ่ม' ? '#8E3B3B' : '#1F6B66',
+      add: (e) => {
+        e.preventDefault();
+        const t = f.title.trim();
+        if (!t) { this.setState({ msg: 'ตั้งชื่อเป้าหมายก่อนเพิ่ม' }); return; }
+        const gl = { id: ++this.nid, title: t, horizon: f.horizon, due: f.due, coins: f.coins, done: false, doneAt: '' };
+        this.setState((st) => ({ goals: st.goals.concat(gl), form: Object.assign({}, st.form, { title: '', due: '' }), msg: 'เพิ่มในเป้า' + this.H[f.horizon].title + 'แล้ว' }));
+      },
+      setRoot: (el) => { this.root = el; },
+      move: (e) => { const r = this.root; if (!r) return; const b = r.getBoundingClientRect(); r.style.setProperty('--mx', (e.clientX - b.left) + 'px'); r.style.setProperty('--my', (e.clientY - b.top) + 'px'); }
+    };
+  }
+}
+</script>
+</body>
+</html>

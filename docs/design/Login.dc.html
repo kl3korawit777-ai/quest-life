@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Quest Life — เข้าสู่ระบบ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5F5A}a:hover{color:#13303A}
+.glass{background:rgba(255,255,255,var(--g,.5));-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 24px 48px -32px rgba(19,48,58,.45)}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #13303A;outline-offset:2px}
+.press{transition:transform .15s ease,background-color .2s ease}.press:active{transform:scale(.97)}
+.field{width:100%;box-sizing:border-box;height:48px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.62);font-family:inherit;font-size:16px;color:#13303A}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div ref="{{setRoot}}" onPointerMove="{{move}}" style="--g: {{glass}}; --mx: 50%; --my: 30%; position: relative; min-height: 100vh; overflow: hidden; font-family: 'Anuphan', sans-serif; color: #13303A; background: linear-gradient(180deg, #C3CCE4 0%, #E7E4EF 100%); display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 40px 20px">
+<div aria-hidden="true" style="position: absolute; left: 50%; bottom: -380px; width: 760px; height: 760px; margin-left: -380px; border-radius: 50%; background: radial-gradient(circle, rgba(255,190,105,0.55) 0%, rgba(255,214,150,0.22) 40%, rgba(255,214,150,0) 68%); pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; left: -200px; top: -200px; width: 620px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, rgba(91,111,209,0.25), rgba(91,111,209,0)); pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(340px circle at var(--mx) var(--my), rgba(255,255,255,0.55), rgba(255,255,255,0) 70%); pointer-events: none"></div>
+
+<main class="glass" style="position: relative; width: 100%; max-width: 440px; box-sizing: border-box; border-radius: 32px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+<svg width="56" height="56" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#E9A23B"></circle><path d="M9 16.5l4 4 8-9" fill="none" stroke="#13303A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.4px">Quest Life</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3F5965; max-width: 320px">ทำเควสให้ครบ เก็บ Coins แล้วแลกรางวัลที่คุณตั้งเอง</p>
+</div>
+
+<div role="group" aria-label="เลือกแบบฟอร์ม" style="display: flex; padding: 4px; gap: 4px; border-radius: 16px; background: rgba(19,48,58,0.08)">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+<button type="button" class="press" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="flex: 1; height: 42px; border-radius: 12px; border: 0; font-size: 15px; font-weight: 600; color: {{t.color}}; background: {{t.bg}}">{{t.label}}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+<form onSubmit="{{submit}}" novalidate="novalidate" style="display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{isSignup}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="nm" style="font-size: 14px; font-weight: 600">ชื่อที่แสดง</label>
+<input id="nm" class="field" value="{{name}}" onChange="{{setName}}" autocomplete="nickname">
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="em" style="font-size: 14px; font-weight: 600">อีเมล</label>
+<input id="em" class="field" type="email" value="{{email}}" onChange="{{setEmail}}" autocomplete="email" aria-invalid="{{emailBad}}" style="border-color: {{emailBorder}}">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="pw" style="font-size: 14px; font-weight: 600">รหัสผ่าน</label>
+<div style="position: relative">
+<input id="pw" class="field" type="{{pwType}}" value="{{pw}}" onChange="{{setPw}}" autocomplete="{{pwAuto}}" aria-invalid="{{pwBad}}" style="padding-right: 56px; border-color: {{pwBorder}}">
+<button type="button" onClick="{{togglePw}}" aria-label="{{pwToggleLabel}}" aria-pressed="{{pwShown}}" style="position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; border: 0; border-radius: 12px; background: transparent; color: #3F5965; display: grid; place-items: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{eye}}"></path></svg>
+</button>
+</div>
+<sc-if value="{{isSignup}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #3F5965">อย่างน้อย 8 ตัวอักษร</span></sc-if>
+</div>
+<sc-if value="{{hasErr}}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; padding: 10px 14px; border-radius: 12px; background: rgba(142,59,59,0.1); color: #7E3131; font-size: 14px; font-weight: 600">{{err}}</p>
+</sc-if>
+<button type="submit" class="press" style="height: 50px; border-radius: 16px; border: 0; background: #24726D; color: #FFFFFF; font-size: 16px; font-weight: 600">{{submitText}}</button>
+</form>
+</sc-if>
+
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center">
+<p style="margin: 0; font-size: 16px; line-height: 1.6">{{doneText}}</p>
+<a href="Main.dc.html" class="press" style="width: 100%; height: 50px; border-radius: 16px; background: #24726D; color: #FFFFFF; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">ไปหน้าวันนี้</a>
+</div>
+</sc-if>
+
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #3F5965; text-align: center">ใช้บัญชีเดียวกันได้ทั้งมือถือ iPad และคอม ข้อมูลจะตรงกันทุกเครื่อง</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"glass":{"editor":"range","default":0.5,"min":0.25,"max":0.8,"step":0.05},"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'login', name: '', email: '', pw: '', show: false, err: '', bad: '', done: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const signup = s.mode === 'signup';
+    const tabs = [['login', 'เข้าสู่ระบบ'], ['signup', 'สมัครสมาชิก']].map(([k, label]) => ({ label, on: s.mode === k ? 'true' : 'false', color: s.mode === k ? '#13303A' : '#3F5965', bg: s.mode === k ? 'rgba(255,255,255,0.92)' : 'transparent', pick: () => this.setState({ mode: k, err: '', bad: '' }) }));
+    const red = '#B04A4A';
+    return {
+      glass: this.props.glass ?? 0.5, tabs, isSignup: signup,
+      name: s.name, email: s.email, pw: s.pw,
+      setName: (e) => this.setState({ name: e.target.value }),
+      setEmail: (e) => this.setState({ email: e.target.value, err: '', bad: '' }),
+      setPw: (e) => this.setState({ pw: e.target.value, err: '', bad: '' }),
+      pwType: s.show ? 'text' : 'password', pwShown: s.show ? 'true' : 'false', pwAuto: signup ? 'new-password' : 'current-password',
+      pwToggleLabel: s.show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน',
+      eye: s.show ? 'M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15.6 15.6 0 0 1-3 3.4M6.6 6.7C4.3 8.3 3 12 3 12s4 6 9 6a9 9 0 0 0 4.3-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2' : 'M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+      togglePw: () => this.setState({ show: !s.show }),
+      emailBad: s.bad === 'email' ? 'true' : 'false', pwBad: s.bad === 'pw' ? 'true' : 'false',
+      emailBorder: s.bad === 'email' ? red : 'rgba(255,255,255,0.85)', pwBorder: s.bad === 'pw' ? red : 'rgba(255,255,255,0.85)',
+      hasErr: !!s.err, err: s.err,
+      submitText: signup ? 'สร้างบัญชี' : 'เข้าสู่ระบบ',
+      notDone: !s.done, done: s.done,
+      doneText: signup ? 'สร้างบัญชีแล้ว ยินดีต้อนรับ ' + (s.name || 'นักผจญภัย') + ' เริ่มสร้างเควสแรกได้เลย' : 'เข้าสู่ระบบแล้ว',
+      submit: (e) => {
+        e.preventDefault();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email)) { this.setState({ err: 'กรอกอีเมลให้ครบ เช่น name@gmail.com', bad: 'email' }); return; }
+        if (signup && s.pw.length < 8) { this.setState({ err: 'รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร', bad: 'pw' }); return; }
+        if (!s.pw) { this.setState({ err: 'กรอกรหัสผ่านก่อนเข้าสู่ระบบ', bad: 'pw' }); return; }
+        this.setState({ done: true });
+      },
+      setRoot: (el) => { this.root = el; },
+      move: (e) => { const r = this.root; if (!r) return; const b = r.getBoundingClientRect(); r.style.setProperty('--mx', (e.clientX - b.left) + 'px'); r.style.setProperty('--my', (e.clientY - b.top) + 'px'); }
+    };
+  }
+}
+</script>
+</body>
+</html>
