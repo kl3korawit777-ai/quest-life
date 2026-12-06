@@ -43,6 +43,20 @@ isOneToOne: false
       referencedColumns: ["user_id","id"]
     }
                   ]
+                },"board_items": {
+                  Row: {
+                    "color": string,"created_at": string,"id": string,"kind": string,"rotation": number,"sticker_key": string | null,"text": string | null,"updated_at": string,"user_id": string,"x_pct": number,"y_pct": number,"z": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "color": string,"created_at"?: string,"id"?: string,"kind": string,"rotation"?: number,"sticker_key"?: string | null,"text"?: string | null,"updated_at"?: string,"user_id"?: string,"x_pct": number,"y_pct": number,"z"?: number
+                  }
+                  Update: {
+                    "color"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"rotation"?: number,"sticker_key"?: string | null,"text"?: string | null,"updated_at"?: string,"user_id"?: string,"x_pct"?: number,"y_pct"?: number,"z"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"categories": {
                   Row: {
                     "archived_at": string | null,"color": string,"created_at": string,"id": string,"name": string,"sort_order": number,"updated_at": string,"user_id": string
