@@ -1,4 +1,5 @@
-// สร้าง PNG ไอคอนชั่วคราว (สีพื้น + วงกลมขาว) โดยไม่พึ่งไลบรารี: node scripts/make-icons.mjs
+// สร้าง PNG ไอคอน placeholder (เหรียญสี #E9A23B + เครื่องหมายถูก บนพื้น #EBE9EE) โดยไม่พึ่งไลบรารี
+// ใช้: node scripts/make-icons.mjs
 import { deflateSync } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 
@@ -13,20 +14,28 @@ function chunk(type, data) {
   const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td))
   return Buffer.concat([len, td, crc])
 }
+// ระยะจากจุดถึงเส้นตรง (สำหรับวาดเครื่องหมายถูก)
+function distSeg(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+}
 function png(size) {
   const raw = Buffer.alloc((size * 4 + 1) * size)
-  const cx = size / 2, r = size * 0.23, w = size * 0.08
+  const c = size / 2, r = size * 0.36, w = size * 0.045
+  // จุดของเครื่องหมายถูก (สัดส่วนจากโลโก้ 30x30: M9 16.5 l4 4 l8-9)
+  const k = (v) => (v / 30) * size
+  const p1 = [k(9.5), k(16.2)], p2 = [k(13.2), k(20)], p3 = [k(21), k(11.2)]
   for (let y = 0; y < size; y++) {
     raw[y * (size * 4 + 1)] = 0
     for (let x = 0; x < size; x++) {
-      const d = Math.hypot(x - cx, y - cx)
-      const ring = Math.abs(d - r) < w / 2
-      const t = (x + y) / (2 * size)
       const o = y * (size * 4 + 1) + 1 + x * 4
-      raw[o] = ring ? 255 : Math.round(96 - 36 * t)
-      raw[o + 1] = ring ? 255 : Math.round(165 - 35 * t)
-      raw[o + 2] = ring ? 255 : 250
-      raw[o + 3] = 255
+      let col = [0xeb, 0xe9, 0xee]
+      const d = Math.hypot(x - c, y - c)
+      if (d <= r) col = d > r - w * 0.7 ? [0xc7, 0x83, 0x2a] : [0xe9, 0xa2, 0x3b]
+      const tick = Math.min(distSeg(x, y, ...p1, ...p2), distSeg(x, y, ...p2, ...p3))
+      if (tick <= w * 0.9 && d <= r) col = [0x13, 0x30, 0x3a]
+      raw[o] = col[0]; raw[o + 1] = col[1]; raw[o + 2] = col[2]; raw[o + 3] = 255
     }
   }
   const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4); ihdr[8] = 8; ihdr[9] = 6

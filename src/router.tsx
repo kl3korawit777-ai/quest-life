@@ -1,0 +1,29 @@
+import { createHashRouter, Navigate } from 'react-router-dom'
+import { AppShell } from './components/layout/AppShell'
+import { ComingSoon } from './components/layout/ComingSoon'
+import { RequireAuth } from './features/auth/RequireAuth'
+import { LoginPage } from './features/auth/LoginPage'
+
+// HashRouter: GitHub Pages ไม่รองรับ path routing ของ SPA
+export const router = createHashRouter([
+  { path: '/login', element: <LoginPage /> },
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          { path: '/', element: <ComingSoon title="วันนี้" /> },
+          { path: '/calendar', element: <ComingSoon title="ปฏิทิน" /> },
+          { path: '/quests', element: <ComingSoon title="เควส" /> },
+          { path: '/goals', element: <ComingSoon title="เป้าหมาย" /> },
+          { path: '/rewards', element: <ComingSoon title="รางวัล" /> },
+          { path: '/board', element: <ComingSoon title="กระดาน" /> },
+          { path: '/stats', element: <ComingSoon title="สถิติ" /> },
+          { path: '/settings', element: <ComingSoon title="ตั้งค่า" /> },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <Navigate to="/" replace /> },
+])

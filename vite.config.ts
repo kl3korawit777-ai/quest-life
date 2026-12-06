@@ -16,14 +16,14 @@ export default defineConfig({
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Quest Life',
-        short_name: 'Quest Life',
+        short_name: 'Quest',
         description: 'งาน เควส ปฏิทิน และ Coins แลกรางวัล',
         lang: 'th',
         start_url: base,
         scope: base,
         display: 'standalone',
-        background_color: '#f4f7fb',
-        theme_color: '#3B82F6',
+        background_color: '#EBE9EE',
+        theme_color: '#24726D',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

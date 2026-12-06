@@ -1,17 +1,135 @@
 @import "tailwindcss";
 
+/* ---------- Design tokens (CLAUDE.md §5 — Tide glass) ---------- */
 :root {
-  --bg: #f4f7fb;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --accent: #3b82f6;
+  --ink: #13303a;
+  --ink-soft: #3f5965;
+  --accent: #24726d;
+  --coin: #e9a23b;
+  --coin-deep: #c7832a;
+  --timer: #5b6fd1;
+  --timer-on: #3a4fb0;
+  --danger: #8e3b3b;
+  --danger-bg: rgba(142, 59, 59, 0.1);
+  --glass-alpha: 0.5;
+  --glass-tint: 255, 255, 255;
+  --sky-top: #c3cce4;
+  --sky-bottom: #e7e4ef;
+  --pane: rgba(255, 255, 255, 0.42);
+  --field-bg: rgba(255, 255, 255, 0.62);
+  --mx: 50%;
+  --my: 30%;
+  --font-ui: "Anuphan", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "Bricolage Grotesque", "Anuphan", sans-serif;
+  --font-note: "Mali", "Anuphan", cursive;
 }
 
-html, body, #root { min-height: 100%; }
+[data-theme="dark"] {
+  --ink: #e8f0f2;
+  --ink-soft: #b5c4cc;
+  --danger: #f2a3a3;
+  --danger-bg: rgba(242, 163, 163, 0.14);
+  --glass-tint: 255, 255, 255;
+  --glass-alpha-scale: 0.25;
+  --sky-top: #1b2742;
+  --sky-bottom: #2a3b57;
+  --pane: rgba(255, 255, 255, 0.08);
+  --field-bg: rgba(255, 255, 255, 0.1);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
 body {
   margin: 0;
-  background: var(--bg);
+  font-family: var(--font-ui);
   color: var(--ink);
-  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--sky-top);
+}
+
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- กระจก ---------- */
+.glass {
+  background: rgba(var(--glass-tint), var(--glass-alpha));
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 24px 48px -32px rgba(19, 48, 58, 0.45);
+}
+.pane {
+  background: var(--pane);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+/* ---------- ปุ่ม / ช่องกรอก ---------- */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.press {
+  transition:
+    transform 0.15s ease,
+    background-color 0.2s ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.field {
+  width: 100%;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: var(--field-bg);
+  font-size: 16px;
+  color: var(--ink);
+}
+
+/* ---------- Coins ลอย ---------- */
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-38px);
+  }
+}
+.float {
+  animation: rise 1.3s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

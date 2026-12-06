@@ -500,6 +500,7 @@ Error: `not_found`, `reward_archived`, `reward_sold_out`, `insufficient_coins` (
 - **Enforcement**: (1) RLS ENABLE + FORCE ทุกตาราง (2) column-level GRANT กันแก้ `completed_at`, `done_at`, `goal_type`, `user_id` (3) SECURITY DEFINER + `search_path=''` + ตรวจ `auth.uid()` ทุกตัว; helper ใน `app_private` ไม่ expose (4) composite FK กัน reference ข้ามผู้ใช้
 - Client ใช้ publishable key เท่านั้น ห้ามมี `service_role` ใน bundle
 - **FORCE RLS กับ SECURITY DEFINER**: `FORCE ROW LEVEL SECURITY` บังคับ policy กับ owner ของตารางด้วย ฟังก์ชัน DEFINER (owner = `postgres`) จะอ่าน/เขียนตารางได้ก็ต่อเมื่อ role นั้นมี `BYPASSRLS` บน Supabase **ห้ามเดา** — ใน `0001`/`0002` ต้องมี test ที่เรียก RPC จริงในฐานะ `authenticated` ใต้ FORCE ถ้า role ไม่ bypass ให้เลือกอย่างใดอย่างหนึ่ง: (ก) ตั้ง owner ของฟังก์ชันเป็น role ที่ `BYPASSRLS` หรือ (ข) เพิ่ม policy ให้ owner role แล้วบันทึกผลที่เลือกไว้ในเอกสารนี้
+  - **ผลการตรวจ (Phase 0, 6 ธ.ค. 2569)**: ทดสอบบน Supabase local แล้ว — owner `postgres` มี `BYPASSRLS` ฟังก์ชัน DEFINER ที่ owner เป็น `postgres` อ่านตารางที่ FORCE RLS ได้ครบทุกแถว **เลือกทาง (ก)** โดยไม่ต้องเพิ่ม policy ให้ owner (test: `0001_foundation.test.sql` หัวข้อ 9) ฟังก์ชัน DEFINER ทุกตัวจึงต้อง `WHERE user_id = auth.uid()` เองเสมอ
 
 ---
 

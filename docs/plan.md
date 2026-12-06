@@ -174,7 +174,7 @@ Files to touch: `supabase/migrations/0006_goals.sql`, `src/features/goals/*`, `s
 | ดีไซน์ทุกหน้า (แคนวาส Design) | ✅ 9 หน้า รวมกระดานและเป้าหมาย |
 | แบบหลังบ้าน | ✅ อนุมัติ 6 ธ.ค. 2569 (`docs/backend.md`) |
 | prompt ทุก phase + CLAUDE.md | ✅ อยู่ใน `prompts/` |
-| 0 โครง + Login + Deploy | ▶ พร้อมเริ่ม (`prompts/phase-0.md`) |
+| 0 โครง + Login + Deploy | 🔶 โค้ดเสร็จ รอผู้ใช้ทำ `docs/SETUP.md` (`db:test` 61/61 ผ่านบน Supabase local; `npm run build`/`npm test` ยังรันบนเครื่องนี้ไม่ได้เพราะ Application Control บล็อก rollup — ผ่านบน GitHub Actions แล้วในรอบก่อน) |
 | 1 งาน + Ledger | — |
 | 2 เควส + Log + Timer | — |
 | 3 ร้านรางวัล | — |

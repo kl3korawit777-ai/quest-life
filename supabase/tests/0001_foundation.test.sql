@@ -1,6 +1,6 @@
 -- pgTAP: 0001_foundation (Phase 0)  รันด้วย `supabase test db`
 begin;
-select plan(59);
+select plan(61);
 
 -- ---- helper สลับผู้ใช้ (อยู่ใน transaction นี้ แล้ว rollback ท้ายไฟล์) ----
 create schema if not exists tests;
@@ -162,6 +162,17 @@ select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.
           null, 'ไม่มีชื่อฟังก์ชันซ้ำใน public (กัน overload / PGRST203)');
 select ok(not has_function_privilege('anon', 'app_private.raise_error(text, jsonb)', 'execute'),
           'anon เรียก helper ใน app_private ไม่ได้');
+
+-- =========================================================================
+-- 9) FORCE RLS + SECURITY DEFINER (docs/backend.md §7 / §11 ข้อ 9)
+-- =========================================================================
+create function tests.definer_profile_count() returns int language sql security definer set search_path = ''
+  as $$ select count(*)::int from public.profiles $$;
+grant execute on function tests.definer_profile_count() to authenticated;
+select tests.as_user('bbbbbbbb-0000-0000-0000-000000000002');
+select is((select count(*)::int from public.profiles), 1, 'INVOKER: authenticated เห็นเฉพาะแถวของตัวเองใต้ FORCE RLS');
+select is(tests.definer_profile_count(), 3, 'DEFINER (owner postgres) ข้าม RLS ได้แม้ FORCE → อ่านครบ 3 แถว (owner มี BYPASSRLS)');
+select tests.as_service();
 
 select * from finish();
 rollback;
