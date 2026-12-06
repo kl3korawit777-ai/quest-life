@@ -181,5 +181,5 @@ Files to touch: `supabase/migrations/0006_goals.sql`, `src/features/goals/*`, `s
 | 4 ปฏิทิน | 🔶 โค้ดเสร็จ (migration `0005_month` = `get_month`, หน้า /calendar มุมมองเดือน/สัปดาห์); `db:test` 313/313 ผ่านบน local; รอผู้ใช้ `npx supabase db push` (migration นี้ไม่แก้ข้อมูล); build/test ผ่านบน GitHub Actions (ดูผลด้านล่าง) |
 | 5 สถิติ | 🔶 โค้ดเสร็จ (migration `0006_stats` = `get_stats`, หน้า /stats); `db:test` 353/353 ผ่านบน local; รอผู้ใช้ `npx supabase db push` (migration นี้ไม่แก้ข้อมูล); build/test ผ่านบน GitHub Actions |
 | 6 ตั้งค่า + ธีม + ขัดเกลา | 🔶 โค้ดเสร็จ (หน้า /settings, ธีมสว่าง/มืด/ตามเครื่อง, สีหลัก, ความทึบกระจก, กติกา Coins, skeleton/error + ลองใหม่, ไอคอน PWA); ไม่มี migration; build/test ผ่านบน GitHub Actions; ยังไม่ได้ทดสอบมือบนเบราว์เซอร์/อุปกรณ์จริง |
-| 7 กระดานให้กำลังใจ | — |
+| 7 กระดานให้กำลังใจ | 🔶 โค้ดเสร็จ (migration `0007_board`, หน้า /board: ลากวางบนจอ ≥ 768px, รายการ 2 คอลัมน์บนมือถือ); `db:test` 383/383 ผ่านบน local; รอผู้ใช้ `npx supabase db push` (ตารางใหม่ ไม่แตะข้อมูลเดิม); build/test ผ่านบน GitHub Actions; ยังไม่ได้ทดสอบมือบนเบราว์เซอร์/อุปกรณ์จริง |
 | 8 เป้าหมาย | — |
