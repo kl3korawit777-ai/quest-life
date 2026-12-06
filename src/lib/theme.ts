@@ -10,7 +10,7 @@ export interface ThemeSettings {
   glass_opacity: number
 }
 
-/** สีหลัก 6 สี (CLAUDE.md §5) */
+/** สีหลักสำเร็จรูป 12 สี (ตัวอักษรขาวบนสีเหล่านี้ผ่าน contrast ≥ 4.5:1) */
 export const ACCENTS: readonly { name: string; hex: string }[] = [
   { name: 'ทะเลสาบ', hex: '#24726D' },
   { name: 'คราม', hex: '#4256B8' },
@@ -18,16 +18,48 @@ export const ACCENTS: readonly { name: string; hex: string }[] = [
   { name: 'อิฐ', hex: '#B0524F' },
   { name: 'อำพันเข้ม', hex: '#9A6A12' },
   { name: 'หินชนวน', hex: '#3F5965' },
+  { name: 'เขียวป่า', hex: '#2F6B3A' },
+  { name: 'น้ำเงินกรมท่า', hex: '#1E4E8C' },
+  { name: 'ชมพูกุหลาบ', hex: '#B03A6B' },
+  { name: 'ส้มเผา', hex: '#B4532A' },
+  { name: 'ม่วงองุ่น', hex: '#5B3A8C' },
+  { name: 'แดงเลือดหมู', hex: '#9B2C2C' },
 ]
 export const DEFAULT_ACCENT = ACCENTS[0].hex
 export const GLASS_MIN = 0.25
 export const GLASS_MAX = 0.8
 export const DEFAULT_THEME: ThemeSettings = { theme: 'light', accent: DEFAULT_ACCENT, glass_opacity: 0.5 }
 
-/** สีที่ไม่อยู่ใน 6 สี (เช่นค่าเริ่มต้นเดิมใน DB) → สีหลักเริ่มต้น */
+const HEX = /^#[0-9a-fA-F]{6}$/
+/** ค่าเริ่มต้นเดิมใน DB (#3B82F6) ถือว่ายังไม่เคยเลือกสี */
+const LEGACY_DEFAULT = '#3B82F6'
+
+function luminance(hex: string): number {
+  const ch = (i: number) => {
+    const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * ch(0) + 0.7152 * ch(1) + 0.0722 * ch(2)
+}
+/** contrast ของตัวอักษรขาวบนสีพื้น */
+export function contrastWithWhite(hex: string): number {
+  return 1.05 / (luminance(hex) + 0.05)
+}
+/** ทำให้สีเข้มพอให้ตัวอักษรขาวอ่านได้ (≥ 4.5:1) โดยผสมดำทีละน้อย */
+export function ensureContrast(hex: string): string {
+  let out = hex.toUpperCase()
+  for (let i = 1; i <= 20 && contrastWithWhite(out) < 4.5; i++) {
+    const k = 1 - i * 0.05
+    const c = (j: number) => Math.round(parseInt(hex.slice(1 + j * 2, 3 + j * 2), 16) * k)
+    out = '#' + [0, 1, 2].map((j) => c(j).toString(16).padStart(2, '0')).join('').toUpperCase()
+  }
+  return out
+}
+
+/** สีหลักใด ๆ แบบ #RRGGBB (ปรับให้เข้มพอถ้าอ่านตัวอักษรขาวไม่ชัด); ค่าผิดรูปแบบ/ค่าเดิมของ DB → สีเริ่มต้น */
 export function normalizeAccent(hex: string | undefined | null): string {
-  const up = (hex ?? '').toUpperCase()
-  return ACCENTS.find((a) => a.hex.toUpperCase() === up)?.hex ?? DEFAULT_ACCENT
+  if (!hex || !HEX.test(hex) || hex.toUpperCase() === LEGACY_DEFAULT) return DEFAULT_ACCENT
+  return ensureContrast(hex)
 }
 
 export function clampGlass(n: number): number {

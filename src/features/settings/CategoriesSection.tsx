@@ -12,6 +12,12 @@ export const CATEGORY_COLORS: readonly { name: string; hex: string }[] = [
   { name: 'ส้มอิฐ', hex: '#C0663A' },
   { name: 'คราม', hex: '#5B6FD1' },
   { name: 'เทา', hex: '#6B7B84' },
+  { name: 'แดง', hex: '#D0504A' },
+  { name: 'เหลือง', hex: '#D9A82B' },
+  { name: 'เขียว', hex: '#3FA564' },
+  { name: 'เขียวน้ำทะเล', hex: '#2E8C86' },
+  { name: 'ม่วง', hex: '#8A5CC4' },
+  { name: 'น้ำตาล', hex: '#8B6244' },
 ]
 
 /** หมวดเริ่มต้น (CLAUDE.md ข้อ 5) */
@@ -178,7 +184,7 @@ export function CategoriesSection() {
           onChange={(e) => setName(e.target.value)}
           placeholder="ชื่อหมวดใหม่ เช่น คณิตศาสตร์"
         />
-        <div role="group" aria-label="สีของหมวดใหม่" className="flex gap-1">
+        <div role="group" aria-label="สีของหมวดใหม่" className="flex flex-wrap items-center gap-1">
           {CATEGORY_COLORS.map((k) => (
             <button
               key={k.hex}
@@ -194,6 +200,15 @@ export function CategoriesSection() {
               />
             </button>
           ))}
+          <label className="ml-1 grid h-11 w-11 cursor-pointer place-items-center" title="สีกำหนดเอง">
+            <span className="sr-only">สีกำหนดเองของหมวดใหม่</span>
+            <input
+              type="color"
+              value={color.toLowerCase()}
+              onChange={(e) => setColor(e.target.value.toUpperCase())}
+              className="h-8 w-8 cursor-pointer rounded-full border border-[var(--line)] bg-transparent p-0.5"
+            />
+          </label>
         </div>
         <Button type="submit" loading={add.isPending}>
           เพิ่มหมวด

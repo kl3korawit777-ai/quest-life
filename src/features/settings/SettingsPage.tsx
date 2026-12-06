@@ -133,6 +133,18 @@ export function SettingsPage() {
                     />
                   ))}
                 </div>
+                <div className="mt-3 flex items-center gap-3">
+                  <input
+                    id="accent-custom"
+                    type="color"
+                    value={accent.toLowerCase()}
+                    onChange={(e) => changeTheme({ accent: e.target.value })}
+                    className="h-11 w-14 cursor-pointer rounded-[12px] border border-[var(--line)] bg-transparent p-1"
+                  />
+                  <label htmlFor="accent-custom" className="text-sm">
+                    สีกำหนดเอง <span className="num text-[var(--ink-soft)]">{accent.toUpperCase()}</span>
+                  </label>
+                </div>
               </fieldset>
               <div className="flex flex-col gap-2">
                 <label htmlFor="glass-r" className="text-sm font-semibold">
