@@ -5,7 +5,7 @@ import { callRpc, RpcError } from '../../lib/api/rpc'
 import { errorMessage } from '../../lib/api/errors'
 import { queryKeys } from '../../lib/api/queries'
 import { formatDateShort, formatNumber } from '../../lib/format'
-import { Button, Dialog, Glass, useToast } from '../../components/ui'
+import { Button, Dialog, Glass, useToast, Skeleton, QueryError } from '../../components/ui'
 import { useToday } from '../today/useToday'
 import { REWARD_ICONS, DEFAULT_ICON, iconPath } from './rewardIcons'
 import { historyKey, rewardsKey, useCoinHistory, useRewardsList, type Reward, type RewardType } from './useRewards'
@@ -129,7 +129,7 @@ export function RewardsPage() {
               <svg width="48" height="48" viewBox="0 0 44 44" aria-hidden="true">
                 <circle cx="22" cy="22" r="20" fill="var(--coin)" />
                 <circle cx="22" cy="22" r="13.5" fill="none" stroke="var(--coin-deep)" strokeWidth="2.5" />
-                <circle cx="22" cy="22" r="20" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="2" />
+                <circle cx="22" cy="22" r="20" fill="none" stroke="var(--surface-soft)" strokeWidth="2" />
               </svg>
               <span
                 className="num text-[72px] font-bold leading-none tracking-[-2px]"
@@ -167,11 +167,8 @@ export function RewardsPage() {
           {rewards.isSuccess && list.length === 0 && (
             <p className="m-0 px-1 text-[15px] text-[var(--ink-soft)]">ยังไม่มีรางวัล เพิ่มรางวัลแรกได้จากฟอร์มด้านขวา</p>
           )}
-          {rewards.isError && (
-            <p role="alert" className="m-0 px-1 text-[15px] font-semibold text-[var(--danger)]">
-              โหลดรางวัลไม่สำเร็จ
-            </p>
-          )}
+          {rewards.isPending && <Skeleton rows={3} />}
+          {rewards.isError && <QueryError message="โหลดรางวัลไม่สำเร็จ" onRetry={() => void rewards.refetch()} />}
           <div className="flex flex-wrap gap-3">
             {list.map((r) => {
               const out = soldOut(r)
@@ -186,7 +183,7 @@ export function RewardsPage() {
                       </svg>
                     </span>
                     <span className="flex items-center gap-1">
-                      <span className="rounded-full bg-[rgba(19,48,58,0.07)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-soft)]">{typeText(r)}</span>
+                      <span className="rounded-full bg-[var(--track)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-soft)]">{typeText(r)}</span>
                       <button
                         type="button"
                         className="press grid h-11 w-11 place-items-center rounded-xl border-0 bg-transparent text-[var(--ink-soft)]"
@@ -214,7 +211,7 @@ export function RewardsPage() {
                   )}
                   <span className="min-h-11 text-base font-semibold">{r.title}</span>
                   <div className="flex items-center gap-2">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[rgba(19,48,58,0.1)]" role="img" aria-label={`มี Coins ${pct}% ของราคา`}>
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--track)]" role="img" aria-label={`มี Coins ${pct}% ของราคา`}>
                       <div className="h-full rounded-full" style={{ width: `${pct}%`, background: 'var(--coin)' }} />
                     </div>
                     <span className="num whitespace-nowrap text-sm font-bold">{formatNumber(r.cost)}</span>
@@ -242,7 +239,7 @@ export function RewardsPage() {
                     <button
                       type="button"
                       className="press h-11 rounded-xl border-0 text-sm font-bold text-[var(--ink)] disabled:cursor-not-allowed"
-                      style={{ background: short || out ? 'rgba(19,48,58,0.08)' : 'var(--coin)' }}
+                      style={{ background: short || out ? 'var(--track)' : 'var(--coin)' }}
                       disabled={short || out}
                       onClick={() => setAsking(r.id)}
                     >
@@ -276,7 +273,7 @@ export function RewardsPage() {
             </div>
             <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
               <legend className="mb-1.5 text-sm font-semibold">แลกได้</legend>
-              <div role="group" aria-label="ชนิดการแลก" className="flex gap-1 rounded-2xl bg-[rgba(19,48,58,0.08)] p-1">
+              <div role="group" aria-label="ชนิดการแลก" className="flex gap-1 rounded-2xl bg-[var(--track)] p-1">
                 {TYPE_OPTIONS.map((t) => (
                   <button
                     key={t.value}
@@ -284,7 +281,7 @@ export function RewardsPage() {
                     aria-pressed={type === t.value}
                     onClick={() => setType(t.value)}
                     className="press min-h-11 flex-1 rounded-xl border-0 px-1.5 text-[13px] font-semibold"
-                    style={{ color: type === t.value ? 'var(--ink)' : 'var(--ink-soft)', background: type === t.value ? 'rgba(255,255,255,0.9)' : 'transparent' }}
+                    style={{ color: type === t.value ? 'var(--ink)' : 'var(--ink-soft)', background: type === t.value ? 'var(--surface-strong)' : 'transparent' }}
                   >
                     {t.label}
                   </button>
@@ -316,7 +313,7 @@ export function RewardsPage() {
           {history.isSuccess && items.length === 0 && <p className="m-0 text-[15px] text-[var(--ink-soft)]">ยังไม่มีรายการ</p>}
           <ul className="m-0 flex list-none flex-col p-0">
             {items.map((l) => (
-              <li key={l.id} className="flex min-h-[42px] items-center gap-2.5 border-b border-[rgba(19,48,58,0.07)]">
+              <li key={l.id} className="flex min-h-[42px] items-center gap-2.5 border-b border-[var(--line-soft)]">
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="text-[15px]">{l.label}</span>
                   <span className="text-xs text-[var(--ink-soft)]">{formatDateShort(l.effective_date)}</span>
@@ -364,8 +361,8 @@ function IconPicker({ value, onChange }: { value: string; onChange: (k: string) 
             aria-pressed={value === k}
             aria-label={name}
             onClick={() => onChange(k)}
-            className="press grid h-11 place-items-center rounded-xl bg-white/60"
-            style={{ border: value === k ? '2px solid var(--accent)' : '1px solid rgba(255,255,255,0.8)' }}
+            className="press grid h-11 place-items-center rounded-xl bg-[var(--surface)]"
+            style={{ border: value === k ? '2px solid var(--accent)' : '1px solid var(--surface-strong)' }}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d={d} />

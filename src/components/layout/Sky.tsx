@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { skyFor } from '../../lib/sky'
+import { useResolvedTheme } from '../../lib/theme'
 
 interface SkyProps {
   /** ความคืบหน้าเควสวันนี้ 0..1 */
@@ -10,7 +11,10 @@ interface SkyProps {
 /** ฉากหลัง: ท้องฟ้า + ดวงอาทิตย์ + แสงเขียวมุมซ้ายล่าง + แสงตามเมาส์ (อัปเดต CSS variable ตรง ไม่ผ่าน React state) */
 export function Sky({ progress, children }: SkyProps) {
   const root = useRef<HTMLDivElement>(null)
-  const sky = skyFor(progress)
+  const dark = useResolvedTheme() === 'dark'
+  const sky = dark
+    ? { top: '#1B2742', bottom: '#2A3B57', sunTop: '30%', sunAlpha: 0.35 }
+    : skyFor(progress)
 
   useEffect(() => {
     const el = root.current
@@ -45,7 +49,9 @@ export function Sky({ progress, children }: SkyProps) {
           height: 620,
           marginLeft: -310,
           marginTop: -310,
-          background: `radial-gradient(circle, rgba(255,196,110,${sky.sunAlpha}) 0%, rgba(255,214,150,0.18) 38%, rgba(255,214,150,0) 68%)`,
+          background: dark
+            ? 'radial-gradient(circle, rgba(190,205,255,0.35) 0%, rgba(190,205,255,0.12) 38%, rgba(190,205,255,0) 68%)'
+            : `radial-gradient(circle, rgba(255,196,110,${sky.sunAlpha}) 0%, rgba(255,214,150,0.18) 38%, rgba(255,214,150,0) 68%)`,
           transition: 'top 1.6s cubic-bezier(.2,.8,.2,1), background 1.6s ease',
         }}
       />
@@ -65,7 +71,7 @@ export function Sky({ progress, children }: SkyProps) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(340px circle at var(--mx) var(--my), rgba(255,255,255,0.55), rgba(255,255,255,0) 70%)',
+            `radial-gradient(340px circle at var(--mx) var(--my), rgba(255,255,255,${dark ? 0.12 : 0.55}), rgba(255,255,255,0) 70%)`,
         }}
       />
       {children}

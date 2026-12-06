@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Glass } from '../../components/ui'
+import { Glass, QueryError, Skeleton } from '../../components/ui'
 import { formatDateShort, formatDayLong, formatNumber } from '../../lib/format'
 import { fmtHours, prevChangeText, useStats, type StatsRange } from './useStats'
 
@@ -10,7 +10,7 @@ const PERIODS: { value: StatsRange; label: string }[] = [
 ]
 const WD = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส']
 const MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
-const SCALE = ['rgba(19,48,58,0.08)', '#BFE3DD', '#86C9BF', '#4FA79D', '#2B7A73']
+const SCALE = ['var(--track)', '#BFE3DD', '#86C9BF', '#4FA79D', '#2B7A73']
 const LEVELS = ['ไม่ได้ทำเควส', 'ทำเล็กน้อย', 'ทำปานกลาง', 'ทำเยอะ', 'ครบทุกเควส']
 
 function dowOf(ymd: string): number {
@@ -91,7 +91,7 @@ export function StatsPage() {
               aria-pressed={range === p.value}
               onClick={() => pick(p.value)}
               className="press h-11 rounded-[12px] border-0 px-[18px] text-[15px] font-semibold"
-              style={{ color: range === p.value ? 'var(--ink)' : 'var(--ink-soft)', background: range === p.value ? 'rgba(255,255,255,0.9)' : 'transparent' }}
+              style={{ color: range === p.value ? 'var(--ink)' : 'var(--ink-soft)', background: range === p.value ? 'var(--surface-strong)' : 'transparent' }}
             >
               {p.label}
             </button>
@@ -100,10 +100,11 @@ export function StatsPage() {
       </div>
 
       {q.isError ? (
-        <p role="alert" className="m-0 text-[15px] text-[var(--danger)]">
-          โหลดสถิติไม่สำเร็จ ลองใหม่อีกครั้ง
-        </p>
+        <Glass className="p-5">
+          <QueryError message="โหลดสถิติไม่สำเร็จ" onRetry={() => void q.refetch()} />
+        </Glass>
       ) : null}
+      {q.isPending ? <Skeleton rows={4} /> : null}
 
       <div className="flex flex-wrap gap-3">
         {tiles.map((t) => (
@@ -127,7 +128,7 @@ export function StatsPage() {
           </div>
           {max > 0 ? (
             <>
-              <div className="flex h-[200px] items-end border-b border-[rgba(19,48,58,0.15)] pt-2" style={{ gap: range === 'last30' ? 3 : 10 }}>
+              <div className="flex h-[200px] items-end border-b border-[var(--line)] pt-2" style={{ gap: range === 'last30' ? 3 : 10 }}>
                 {buckets.map((b, i) => (
                   <button
                     key={b.date_from}
@@ -157,16 +158,16 @@ export function StatsPage() {
                 ))}
               </div>
             </>
-          ) : (
+          ) : s ? (
             <EmptyHint />
-          )}
+          ) : null}
         </Glass>
 
         <Glass as="section" aria-labelledby="c-h" className="flex min-w-0 flex-[1_1_300px] flex-col gap-3.5 p-[22px]">
           <h2 id="c-h" className="m-0 text-lg font-bold">
             แยกตามหมวด
           </h2>
-          {(s?.hours_by_category ?? []).length === 0 ? <EmptyHint /> : null}
+          {s && s.hours_by_category.length === 0 ? <EmptyHint /> : null}
           {(s?.hours_by_category ?? []).map((c) => (
             <div key={c.name} className="flex flex-col gap-1.5">
               <div className="flex items-center gap-2 text-[15px]">
@@ -175,7 +176,7 @@ export function StatsPage() {
                 <span className="num font-bold">{fmtHours(c.hours)} ชม.</span>
                 <span className="num w-10 text-right text-[13px] text-[var(--ink-soft)]">{catTotal ? Math.round((c.hours / catTotal) * 100) : 0}%</span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-[rgba(19,48,58,0.08)]">
+              <div className="h-2 overflow-hidden rounded-full bg-[var(--track)]">
                 <div className="h-full rounded-full" style={{ width: `${catMax ? (c.hours / catMax) * 100 : 0}%`, background: c.color }} />
               </div>
             </div>
@@ -223,7 +224,7 @@ export function StatsPage() {
           <h2 id="tq-h" className="m-0 mb-1 text-lg font-bold">
             เควสที่ทำมากที่สุด
           </h2>
-          {(s?.top_quests ?? []).length === 0 ? (
+          {!s ? null : s.top_quests.length === 0 ? (
             <EmptyHint />
           ) : (
             <div className="overflow-x-auto">
@@ -238,7 +239,7 @@ export function StatsPage() {
                 </thead>
                 <tbody>
                   {(s?.top_quests ?? []).map((r) => (
-                    <tr key={r.name} className="border-t border-[rgba(19,48,58,0.08)]">
+                    <tr key={r.name} className="border-t border-[var(--line-soft)]">
                       <td className="px-1 py-2.5">
                         <span className="inline-flex items-center gap-2">
                           <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: r.color }} />

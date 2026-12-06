@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { errorMessage } from '../../lib/api/errors'
 import { queryKeys } from '../../lib/api/queries'
-import { Button, CoinIcon, Dialog, Glass, Switch } from '../../components/ui'
+import { Button, CoinIcon, Dialog, Glass, Switch, Skeleton, QueryError } from '../../components/ui'
 import { useCategories } from '../settings/CategoriesSection'
 import { difficultyCoins, useProfile } from '../settings/useProfile'
 import type { GoalType, Schedule } from '../today/useToday'
@@ -252,8 +252,8 @@ export function QuestsPage() {
               onClick={() => setFilter(f.value)}
               className="press h-[44px] rounded-full px-3.5 text-sm font-semibold text-[var(--ink)]"
               style={{
-                border: `1px solid ${filter === f.value ? 'var(--accent)' : 'rgba(19,48,58,0.15)'}`,
-                background: filter === f.value ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.45)',
+                border: `1px solid ${filter === f.value ? 'var(--accent)' : 'var(--line)'}`,
+                background: filter === f.value ? 'var(--surface-strong)' : 'var(--surface-soft)',
               }}
             >
               {f.label}
@@ -261,18 +261,14 @@ export function QuestsPage() {
           ))}
         </div>
 
-        {list.isPending && <p role="status" className="m-0 text-[15px] text-[var(--ink-soft)]">กำลังโหลด…</p>}
-        {list.isError && (
-          <p role="alert" className="m-0 text-[15px] font-semibold text-[var(--danger)]">
-            โหลดเควสไม่สำเร็จ
-          </p>
-        )}
+        {list.isPending && <Skeleton rows={4} />}
+        {list.isError && <QueryError message="โหลดเควสไม่สำเร็จ" onRetry={() => void list.refetch()} />}
         {list.isSuccess && quests.length === 0 && (
           <p className="m-0 text-[15px] text-[var(--ink-soft)]">ยังไม่มีเควส สร้างเควสแรกได้จากฟอร์มด้านขวา</p>
         )}
         {shown.map((q) => {
           const cat = q.category_id ? catById.get(q.category_id) : undefined
-          const color = cat?.color ?? '#3F5965'
+          const color = cat?.color ?? 'var(--ink-soft)'
           return (
             <div
               key={q.id}
@@ -351,8 +347,8 @@ export function QuestsPage() {
                   onClick={() => patch({ goalType: k, goalValue: k === 'check' ? '1' : draft.goalType === 'check' ? '1' : draft.goalValue })}
                   className="press flex min-h-16 flex-col items-center justify-center gap-1 rounded-[14px] p-2 text-sm font-semibold text-[var(--ink)] disabled:opacity-60"
                   style={{
-                    border: draft.goalType === k ? '2px solid var(--accent)' : '1px solid rgba(255,255,255,0.7)',
-                    background: draft.goalType === k ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.45)',
+                    border: draft.goalType === k ? '2px solid var(--accent)' : '1px solid var(--surface-soft)',
+                    background: draft.goalType === k ? 'var(--surface-strong)' : 'var(--surface-soft)',
                   }}
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -375,7 +371,7 @@ export function QuestsPage() {
 
           <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
             <legend className="mb-1.5 text-sm font-semibold">ทำซ้ำ</legend>
-            <div role="group" aria-label="ชนิดการทำซ้ำ" className="flex gap-1 rounded-2xl bg-[rgba(19,48,58,0.08)] p-1">
+            <div role="group" aria-label="ชนิดการทำซ้ำ" className="flex gap-1 rounded-2xl bg-[var(--track)] p-1">
               {SCHEDULE_KINDS.map((m) => (
                 <button
                   key={m.value}
@@ -384,7 +380,7 @@ export function QuestsPage() {
                   disabled={!isNew}
                   onClick={() => patch({ kind: m.value })}
                   className="press h-11 flex-1 rounded-xl border-0 text-sm font-semibold disabled:opacity-60"
-                  style={{ color: draft.kind === m.value ? 'var(--ink)' : 'var(--ink-soft)', background: draft.kind === m.value ? 'rgba(255,255,255,0.9)' : 'transparent' }}
+                  style={{ color: draft.kind === m.value ? 'var(--ink)' : 'var(--ink-soft)', background: draft.kind === m.value ? 'var(--surface-strong)' : 'transparent' }}
                 >
                   {m.label}
                 </button>
@@ -402,7 +398,7 @@ export function QuestsPage() {
                       aria-label={DAY_FULL[i]}
                       onClick={() => patch({ weekdays: on ? draft.weekdays.filter((x) => x !== i) : [...draft.weekdays, i] })}
                       className="press h-11 rounded-xl border-0 text-sm font-semibold"
-                      style={{ color: on ? '#fff' : 'var(--ink)', background: on ? 'var(--accent)' : 'rgba(255,255,255,0.55)' }}
+                      style={{ color: on ? '#fff' : 'var(--ink)', background: on ? 'var(--accent)' : 'var(--surface-soft)' }}
                     >
                       {label}
                     </button>
@@ -438,7 +434,7 @@ export function QuestsPage() {
                   key={label}
                   type="button"
                   onClick={() => patch({ coins: String(v) })}
-                  className="press h-11 rounded-full border border-[rgba(19,48,58,0.15)] bg-white/60 px-3 text-[13px] font-semibold text-[var(--ink)]"
+                  className="press h-11 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 text-[13px] font-semibold text-[var(--ink)]"
                 >
                   {label} {v}
                 </button>

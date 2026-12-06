@@ -5,7 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { errorMessage } from '../../lib/api/errors'
 import { queryKeys } from '../../lib/api/queries'
 import { formatDateShort, formatDayLong, formatNumber } from '../../lib/format'
-import { Button, CoinFloat, CoinIcon, Dialog, Glass, useToast, type CoinFloatItem } from '../../components/ui'
+import { Button, CoinFloat, CoinIcon, Dialog, Glass, useToast, type CoinFloatItem, Skeleton, QueryError } from '../../components/ui'
 import { difficultyCoins, useProfile } from '../settings/useProfile'
 import { TaskDialog } from './TaskDialog'
 import { QuestCard } from './QuestCard'
@@ -159,7 +159,7 @@ export function TodayPage() {
           <span
             className="grid h-6 w-6 place-items-center rounded-lg"
             style={{
-              border: `2px solid ${done ? 'var(--accent)' : 'rgba(19,48,58,0.35)'}`,
+              border: `2px solid ${done ? 'var(--accent)' : 'var(--check-ring)'}`,
               background: done ? 'var(--accent)' : 'transparent',
               transition: 'background .2s ease',
             }}
@@ -224,7 +224,7 @@ export function TodayPage() {
             <div
               role="img"
               aria-label={`ทำเควสครบ ${doneQuests} จาก ${dailyQuests.length} เควส`}
-              className="h-2 flex-1 overflow-hidden rounded-full bg-[rgba(19,48,58,0.12)]"
+              className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--track)]"
             >
               <div
                 className="h-full rounded-full"
@@ -239,13 +239,8 @@ export function TodayPage() {
       </header>
 
       {today.isError && (
-        <Glass as="section" className="flex flex-wrap items-center gap-3 p-5">
-          <p role="alert" className="m-0 flex-1 text-[15px] font-semibold text-[var(--danger)]">
-            โหลดข้อมูลวันนี้ไม่สำเร็จ
-          </p>
-          <Button variant="secondary" onClick={() => void today.refetch()}>
-            ลองใหม่
-          </Button>
+        <Glass as="section" className="p-5">
+          <QueryError message="โหลดข้อมูลวันนี้ไม่สำเร็จ" onRetry={() => void today.refetch()} />
         </Glass>
       )}
 
@@ -303,7 +298,7 @@ export function TodayPage() {
               </Button>
             </form>
 
-            {today.isPending && <p role="status" className="m-0 px-1 text-[15px] text-[var(--ink-soft)]">กำลังโหลด…</p>}
+            {today.isPending && <Skeleton rows={3} />}
             {data && data.tasks.open.length === 0 && data.tasks.done_today.length === 0 && (
               <p className="m-0 px-1 text-[15px] text-[var(--ink-soft)]">ยังไม่มีงาน พิมพ์งานแรกด้านบนได้เลย</p>
             )}
@@ -326,7 +321,7 @@ export function TodayPage() {
               <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
                 <circle cx="22" cy="22" r="20" fill="var(--coin)" />
                 <circle cx="22" cy="22" r="13.5" fill="none" stroke="var(--coin-deep)" strokeWidth="2.5" />
-                <circle cx="22" cy="22" r="20" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="2" />
+                <circle cx="22" cy="22" r="20" fill="none" stroke="var(--surface-soft)" strokeWidth="2" />
               </svg>
               <span
                 className="num text-[64px] font-bold leading-none tracking-[-2px]"
@@ -364,7 +359,7 @@ export function TodayPage() {
                   <div
                     role="img"
                     aria-label={`มี Coins ${Math.max(0, Math.min(100, Math.round((balance / data.nearest_reward.cost) * 100)))}% ของราคา`}
-                    className="h-1.5 flex-1 overflow-hidden rounded-full bg-[rgba(19,48,58,0.1)]"
+                    className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--track)]"
                   >
                     <div
                       className="h-full rounded-full"

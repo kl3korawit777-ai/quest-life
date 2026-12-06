@@ -13,6 +13,19 @@
   --danger-bg: rgba(142, 59, 59, 0.1);
   --glass-alpha: 0.5;
   --glass-tint: 255, 255, 255;
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --glass-inset: rgba(255, 255, 255, 0.9);
+  --surface: rgba(255, 255, 255, 0.6);
+  --surface-strong: rgba(255, 255, 255, 0.9);
+  --surface-soft: rgba(255, 255, 255, 0.42);
+  --dialog-bg: rgba(255, 255, 255, 0.92);
+  --edge: rgba(255, 255, 255, 0.55);
+  --line: rgba(19, 48, 58, 0.15);
+  --line-soft: rgba(19, 48, 58, 0.08);
+  --track: rgba(19, 48, 58, 0.1);
+  --track-strong: rgba(19, 48, 58, 0.25);
+  --check-ring: rgba(19, 48, 58, 0.35);
+  --field-edge: rgba(255, 255, 255, 0.85);
   --sky-top: #c3cce4;
   --sky-bottom: #e7e4ef;
   --pane: rgba(255, 255, 255, 0.42);
@@ -29,12 +42,23 @@
   --ink-soft: #b5c4cc;
   --danger: #f2a3a3;
   --danger-bg: rgba(242, 163, 163, 0.14);
-  --glass-tint: 255, 255, 255;
-  --glass-alpha-scale: 0.25;
+  --glass-edge: rgba(255, 255, 255, 0.18);
+  --glass-inset: rgba(255, 255, 255, 0.12);
   --sky-top: #1b2742;
   --sky-bottom: #2a3b57;
   --pane: rgba(255, 255, 255, 0.08);
   --field-bg: rgba(255, 255, 255, 0.1);
+  --field-edge: rgba(255, 255, 255, 0.22);
+  --surface: rgba(255, 255, 255, 0.1);
+  --surface-strong: rgba(255, 255, 255, 0.2);
+  --surface-soft: rgba(255, 255, 255, 0.07);
+  --dialog-bg: rgba(30, 43, 70, 0.97);
+  --edge: rgba(255, 255, 255, 0.16);
+  --line: rgba(255, 255, 255, 0.28);
+  --line-soft: rgba(255, 255, 255, 0.12);
+  --track: rgba(255, 255, 255, 0.16);
+  --track-strong: rgba(255, 255, 255, 0.35);
+  --check-ring: rgba(232, 240, 242, 0.55);
 }
 
 html,
@@ -59,14 +83,14 @@ body {
   background: rgba(var(--glass-tint), var(--glass-alpha));
   -webkit-backdrop-filter: blur(22px) saturate(150%);
   backdrop-filter: blur(22px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--glass-edge);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 1px 0 var(--glass-inset),
     0 24px 48px -32px rgba(19, 48, 58, 0.45);
 }
 .pane {
   background: var(--pane);
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--edge);
 }
 
 /* ---------- ปุ่ม / ช่องกรอก ---------- */
@@ -101,7 +125,7 @@ button:disabled {
   height: 48px;
   padding: 0 14px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--field-edge);
   background: var(--field-bg);
   font-size: 16px;
   color: var(--ink);
@@ -132,4 +156,20 @@ button:disabled {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ---------- skeleton ---------- */
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.skeleton {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  animation: shimmer 1.4s ease-in-out infinite;
 }

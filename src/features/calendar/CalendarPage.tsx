@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Glass, Icon, Segmented, Button } from '../../components/ui'
+import { Glass, Icon, Segmented, Button, Skeleton, QueryError } from '../../components/ui'
 import { formatDayLong, formatMonthYear, formatNumber } from '../../lib/format'
 import { useToday } from '../today/useToday'
 import { TaskDialog } from '../today/TaskDialog'
@@ -62,7 +62,7 @@ export function CalendarPage() {
   function border(d: string) {
     if (d === selected) return '2px solid var(--accent)'
     if (d === todayYmd) return '2px solid rgba(233,162,59,0.9)'
-    return '1px solid rgba(255,255,255,0.55)'
+    return '1px solid var(--edge)'
   }
 
   return (
@@ -70,13 +70,13 @@ export function CalendarPage() {
       <div className="flex flex-wrap gap-5">
         <Glass as="section" aria-labelledby="cal-h" className="flex min-w-0 flex-[999_1_520px] flex-col gap-4 p-[22px]">
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" aria-label="เดือนก่อนหน้า" onClick={() => shift(-1)} className="press grid h-11 w-11 place-items-center rounded-[14px] border border-[rgba(19,48,58,0.15)] bg-white/60 text-[var(--ink)]">
+            <button type="button" aria-label="เดือนก่อนหน้า" onClick={() => shift(-1)} className="press grid h-11 w-11 place-items-center rounded-[14px] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]">
               <Icon name="chevron-left" size={18} />
             </button>
             <h1 id="cal-h" className="m-0 min-w-[160px] text-center text-[32px] font-bold">
               {ready ? formatMonthYear(year, month) : ' '}
             </h1>
-            <button type="button" aria-label="เดือนถัดไป" onClick={() => shift(1)} className="press grid h-11 w-11 place-items-center rounded-[14px] border border-[rgba(19,48,58,0.15)] bg-white/60 text-[var(--ink)]">
+            <button type="button" aria-label="เดือนถัดไป" onClick={() => shift(1)} className="press grid h-11 w-11 place-items-center rounded-[14px] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]">
               <Icon name="chevron-right" size={18} />
             </button>
             <div className="ml-auto w-[220px]">
@@ -84,11 +84,8 @@ export function CalendarPage() {
             </div>
           </div>
 
-          {monthQ.isError ? (
-            <p role="alert" className="m-0 text-[15px] text-[var(--danger)]">
-              โหลดปฏิทินไม่สำเร็จ ลองใหม่อีกครั้ง
-            </p>
-          ) : null}
+          {monthQ.isError ? <QueryError message="โหลดปฏิทินไม่สำเร็จ" onRetry={() => void monthQ.refetch()} /> : null}
+          {monthQ.isPending || today.isPending ? <Skeleton rows={4} /> : null}
 
           {view === 'month' ? (
             <>
@@ -116,7 +113,7 @@ export function CalendarPage() {
                       aria-pressed={d.date === selected}
                       onClick={() => setPickedDate(d.date)}
                       className="press relative flex min-h-[84px] flex-col items-start gap-1.5 overflow-hidden rounded-[16px] p-2 text-left text-[var(--ink)]"
-                      style={{ border: border(d.date), background: d.date === selected ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.36)' }}
+                      style={{ border: border(d.date), background: d.date === selected ? 'var(--surface-strong)' : 'var(--surface-soft)' }}
                     >
                       <span className="num text-base" style={{ fontWeight: d.date === todayYmd ? 700 : 500 }}>
                         {Number(d.date.slice(8))}
@@ -127,7 +124,7 @@ export function CalendarPage() {
                         ))}
                       </span>
                       {showBar ? (
-                        <span aria-hidden="true" className="absolute bottom-2 left-2 right-2 h-1 overflow-hidden rounded-full bg-[rgba(19,48,58,0.1)]">
+                        <span aria-hidden="true" className="absolute bottom-2 left-2 right-2 h-1 overflow-hidden rounded-full bg-[var(--track)]">
                           <span className="block h-full rounded-full bg-[#E9A23B]" style={{ width: `${(d.quests_completed / d.quests_total) * 100}%` }} />
                         </span>
                       ) : null}
@@ -157,12 +154,12 @@ export function CalendarPage() {
                     aria-pressed={d.date === selected}
                     onClick={() => setPickedDate(d.date)}
                     className="press flex min-h-[360px] min-w-[96px] flex-col gap-2 rounded-[18px] px-2.5 py-3 text-left text-[var(--ink)]"
-                    style={{ border: border(d.date), background: d.date === selected ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.36)' }}
+                    style={{ border: border(d.date), background: d.date === selected ? 'var(--surface-strong)' : 'var(--surface-soft)' }}
                   >
                     <span className="text-[13px] text-[var(--ink-soft)]">{WEEKDAYS_LONG[k]}</span>
                     <span className="num text-2xl font-bold leading-none">{Number(d.date.slice(8))}</span>
                     {d.items.slice(0, 5).map((it, i) => (
-                      <span key={i} className="block rounded-[10px] bg-white/70 px-2 py-1.5 text-[13px] leading-[1.35]" style={{ borderLeft: `3px solid ${it.color}` }}>
+                      <span key={i} className="block rounded-[10px] bg-[var(--surface)] px-2 py-1.5 text-[13px] leading-[1.35]" style={{ borderLeft: `3px solid ${it.color}` }}>
                         {it.title}
                       </span>
                     ))}

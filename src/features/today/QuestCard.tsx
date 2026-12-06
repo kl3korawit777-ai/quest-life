@@ -55,7 +55,7 @@ export function QuestCard({ quest: q, timer, runningMinutes, busy, onLog, onStar
                 aria-valuemin={0}
                 aria-valuemax={q.goal_value}
                 aria-valuenow={Math.min(q.progress, q.goal_value)}
-                className="flex h-1.5 flex-1 overflow-hidden rounded-full bg-[rgba(19,48,58,0.1)]"
+                className="flex h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--track)]"
               >
                 <div style={{ width: `${pct}%`, background: color, transition: 'width .5s ease' }} />
                 {pctRunning > 0 && <div style={{ width: `${pctRunning}%`, background: color, opacity: 0.35, transition: 'width .5s ease' }} />}
@@ -78,11 +78,11 @@ export function QuestCard({ quest: q, timer, runningMinutes, busy, onLog, onStar
               disabled={busy}
               onClick={() => onLog(done ? -1 : 1)}
               style={{
-                border: `2px solid ${done ? 'var(--accent)' : 'rgba(19,48,58,0.35)'}`,
-                background: done ? 'var(--accent)' : 'rgba(255,255,255,0.5)',
+                border: `2px solid ${done ? 'var(--accent)' : 'var(--check-ring)'}`,
+                background: done ? 'var(--accent)' : 'var(--surface-soft)',
               }}
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={done ? '#fff' : 'rgba(19,48,58,0.35)'} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={done ? '#fff' : 'var(--check-ring)'} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d={TICK} />
               </svg>
             </button>
@@ -91,7 +91,7 @@ export function QuestCard({ quest: q, timer, runningMinutes, busy, onLog, onStar
             <>
               <button
                 type="button"
-                className="press h-11 w-11 rounded-[14px] border border-[rgba(19,48,58,0.15)] bg-white/60 text-xl text-[var(--ink)]"
+                className="press h-11 w-11 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] text-xl text-[var(--ink)]"
                 aria-label={`ลด ${q.title} หนึ่งข้อ`}
                 disabled={busy || q.progress <= 0}
                 onClick={() => onLog(-1)}
@@ -113,7 +113,7 @@ export function QuestCard({ quest: q, timer, runningMinutes, busy, onLog, onStar
             <>
               <button
                 type="button"
-                className="press h-11 rounded-[14px] border border-[rgba(19,48,58,0.15)] bg-white/60 px-3 text-sm font-semibold text-[var(--ink)]"
+                className="press h-11 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-3 text-sm font-semibold text-[var(--ink)]"
                 disabled={busy}
                 onClick={() => onLog(15)}
               >
@@ -149,7 +149,7 @@ export function QuestCard({ quest: q, timer, runningMinutes, busy, onLog, onStar
           {showLogs && (
             <ul className="m-0 flex list-none flex-col p-0">
               {q.today_logs.map((l) => (
-                <li key={l.id} className="flex min-h-11 items-center gap-3 border-t border-[rgba(19,48,58,0.07)] text-sm">
+                <li key={l.id} className="flex min-h-11 items-center gap-3 border-t border-[var(--line-soft)] text-sm">
                   <span className="num w-12 text-[var(--ink-soft)]">{formatTimeBkk(l.created_at)}</span>
                   <span className="num flex-1 font-semibold">
                     {l.value > 0 ? '+' : '−'}

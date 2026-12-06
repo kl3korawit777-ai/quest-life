@@ -1,7 +1,9 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
 import { Sky } from './Sky'
 import { Icon, Logo, type IconName } from '../ui'
-import { supabase } from '../../lib/supabase'
+import { useProfile } from '../../features/settings/useProfile'
+import { setTheme } from '../../lib/theme'
 import { useSkyProgress } from './useSkyProgress'
 
 /** เมนู 8 รายการตามลำดับในดีไซน์ (docs/design/Main.dc.html) */
@@ -18,6 +20,12 @@ export const NAV_ITEMS: readonly { to: string; label: string; icon: IconName }[]
 
 export function AppShell() {
   const progress = useSkyProgress()
+  const profile = useProfile()
+  const s = profile.data?.settings
+  // ธีมของบัญชีนี้ (ซิงก์ข้ามเครื่อง) ทับค่าที่จำไว้ในเครื่อง
+  useEffect(() => {
+    if (s) setTheme({ theme: s.theme, accent: s.accent, glass_opacity: s.glass_opacity })
+  }, [s?.theme, s?.accent, s?.glass_opacity]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Sky progress={progress}>
@@ -47,15 +55,6 @@ export function AppShell() {
               </NavLink>
             ))}
           </div>
-          {/* ชั่วคราว: ย้ายไปหน้าตั้งค่าใน Phase 6 */}
-          <button
-            type="button"
-            onClick={() => void supabase.auth.signOut()}
-            className="press flex min-h-[44px] items-center gap-2.5 rounded-[14px] border-0 bg-transparent px-3.5 text-[15px] font-medium text-[var(--ink-soft)]"
-          >
-            <Icon name="logout" />
-            ออกจากระบบ
-          </button>
         </nav>
         <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
           <Outlet />

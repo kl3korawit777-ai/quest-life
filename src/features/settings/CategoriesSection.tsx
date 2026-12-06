@@ -146,7 +146,7 @@ export function CategoriesSection() {
         {list.map((c) => {
           const n = counts.data?.get(c.id) ?? 0
           return (
-            <li key={c.id} className="flex min-h-12 items-center gap-3 border-b border-[rgba(19,48,58,0.07)]">
+            <li key={c.id} className="flex min-h-12 items-center gap-3 border-b border-[var(--line-soft)]">
               <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full" style={{ background: c.color }} />
               <span className="flex-1 text-base">{c.name}</span>
               <span className="text-[13px] text-[var(--ink-soft)]">{n ? `${n} งานค้าง` : 'ไม่มีงานค้าง'}</span>

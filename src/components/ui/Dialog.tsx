@@ -62,7 +62,7 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
         aria-labelledby={titleId}
         tabIndex={-1}
         className="glass w-full max-w-md rounded-[28px] p-6"
-        style={{ background: 'rgba(255,255,255,0.9)' }}
+        style={{ background: 'var(--dialog-bg)' }}
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id={titleId} className="m-0 mb-3 text-xl font-bold">

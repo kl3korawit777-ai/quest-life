@@ -19,7 +19,7 @@ export function Switch({ checked, onChange, disabled, ...rest }: SwitchProps) {
       <span
         aria-hidden="true"
         className="absolute left-0 top-1/2 h-[28px] w-[52px] -translate-y-1/2 rounded-full transition-colors"
-        style={{ background: checked ? 'var(--accent)' : 'rgba(19,48,58,0.25)' }}
+        style={{ background: checked ? 'var(--accent)' : 'var(--track-strong)' }}
       />
       <span
         aria-hidden="true"

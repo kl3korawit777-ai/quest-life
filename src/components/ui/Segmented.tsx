@@ -12,7 +12,7 @@ interface SegmentedProps<T extends string> {
 
 export function Segmented<T extends string>({ options, value, onChange, ...rest }: SegmentedProps<T>) {
   return (
-    <div role="group" aria-label={rest['aria-label']} className="flex gap-1 rounded-[16px] bg-[rgba(19,48,58,0.08)] p-1">
+    <div role="group" aria-label={rest['aria-label']} className="flex gap-1 rounded-[16px] bg-[var(--track)] p-1">
       {options.map((o) => {
         const on = o.value === value
         return (
@@ -24,7 +24,7 @@ export function Segmented<T extends string>({ options, value, onChange, ...rest 
             className="press h-[42px] flex-1 rounded-[12px] border-0 text-[15px] font-semibold"
             style={{
               color: on ? 'var(--ink)' : 'var(--ink-soft)',
-              background: on ? 'rgba(255,255,255,0.92)' : 'transparent',
+              background: on ? 'var(--surface-strong)' : 'transparent',
             }}
           >
             {o.label}

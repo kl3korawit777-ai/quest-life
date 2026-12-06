@@ -7,7 +7,9 @@ import { router } from './router'
 import { AuthProvider } from './features/auth/AuthProvider'
 import { ToastProvider } from './components/ui'
 import { createQueryClient } from './lib/api/queries'
+import { initTheme } from './lib/theme'
 
+initTheme()
 const queryClient = createQueryClient()
 
 createRoot(document.getElementById('root')!).render(

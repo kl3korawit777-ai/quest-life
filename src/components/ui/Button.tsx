@@ -10,7 +10,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-[var(--accent)] text-white border-0',
-  secondary: 'bg-white/60 text-[var(--ink)] border border-[rgba(19,48,58,0.15)]',
+  secondary: 'bg-[var(--surface)] text-[var(--ink)] border border-[var(--line)]',
   danger: 'bg-[var(--danger)] text-white border-0',
 }
 
