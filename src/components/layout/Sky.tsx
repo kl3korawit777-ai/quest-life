@@ -31,7 +31,7 @@ export function Sky({ progress, children }: SkyProps) {
   return (
     <div
       ref={root}
-      className="relative min-h-screen overflow-hidden"
+      className="relative min-h-screen overflow-clip"
       style={{
         ['--mx' as string]: '70%',
         ['--my' as string]: '20%',

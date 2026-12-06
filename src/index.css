@@ -61,6 +61,18 @@
   --check-ring: rgba(232, 240, 242, 0.55);
 }
 
+/* จอใหญ่: ขยายขนาดตัวอักษร/ระยะที่ใช้หน่วย rem ให้เต็มตา */
+@media (min-width: 1280px) {
+  html {
+    font-size: 17px;
+  }
+}
+@media (min-width: 1700px) {
+  html {
+    font-size: 18.5px;
+  }
+}
+
 html,
 body,
 #root {

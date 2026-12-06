@@ -29,23 +29,23 @@ export function AppShell() {
 
   return (
     <Sky progress={progress}>
-      <div className="relative mx-auto box-border flex max-w-[1340px] flex-wrap items-start gap-5 p-6">
+      <div className="relative flex min-h-screen flex-col lg:flex-row lg:items-start">
         <nav
           aria-label="เมนูหลัก"
-          className="glass box-border flex max-w-full flex-[1_1_200px] flex-col gap-[18px] rounded-[28px] px-3.5 py-5"
+          className="glass box-border flex w-full flex-none flex-col gap-[18px] rounded-b-[28px] rounded-t-none border-l-0 border-t-0 px-4 py-5 lg:sticky lg:top-0 lg:h-screen lg:w-[264px] lg:overflow-y-auto lg:rounded-b-none lg:rounded-l-none lg:rounded-r-[28px] lg:border-b-0"
         >
           <div className="flex items-center gap-2.5 px-2">
             <Logo size={30} />
-            <span className="text-[19px] font-bold tracking-tight">Quest Life</span>
+            <span className="text-[21px] font-bold tracking-tight">Quest Life</span>
           </div>
-          <div className="flex flex-row flex-wrap gap-1.5">
+          <div className="flex flex-row flex-wrap gap-1.5 lg:flex-col lg:gap-2">
             {NAV_ITEMS.map((n) => (
               <NavLink
                 key={n.to}
                 to={n.to}
                 end={n.to === '/'}
                 className={({ isActive }) =>
-                  `press flex min-h-[44px] flex-[1_1_150px] items-center gap-2.5 rounded-[14px] px-3.5 text-[15px] no-underline ${
+                  `press flex min-h-[52px] flex-[1_1_150px] items-center gap-3 rounded-[16px] px-4 text-base no-underline lg:flex-none ${
                     isActive ? 'bg-[var(--accent)] font-bold text-white' : 'bg-transparent font-medium text-[var(--ink)]'
                   }`
                 }
@@ -56,7 +56,7 @@ export function AppShell() {
             ))}
           </div>
         </nav>
-        <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
+        <main className="box-border flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>
