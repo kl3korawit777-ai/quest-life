@@ -3,7 +3,7 @@ import { AppShell } from './components/layout/AppShell'
 import { CalendarPage } from './features/calendar/CalendarPage'
 import { StatsPage } from './features/stats/StatsPage'
 import { BoardPage } from './features/board/BoardPage'
-import { ComingSoon } from './components/layout/ComingSoon'
+import { GoalsPage } from './features/goals/GoalsPage'
 import { RequireAuth } from './features/auth/RequireAuth'
 import { LoginPage } from './features/auth/LoginPage'
 import { TodayPage } from './features/today/TodayPage'
@@ -23,7 +23,7 @@ export const router = createHashRouter([
           { path: '/', element: <TodayPage /> },
           { path: '/calendar', element: <CalendarPage /> },
           { path: '/quests', element: <QuestsPage /> },
-          { path: '/goals', element: <ComingSoon title="เป้าหมาย" /> },
+          { path: '/goals', element: <GoalsPage /> },
           { path: '/rewards', element: <RewardsPage /> },
           { path: '/board', element: <BoardPage /> },
           { path: '/stats', element: <StatsPage /> },
