@@ -25,7 +25,10 @@ interface Handlers {
 /** start / stop / cancel ของ timer — ทุกตัว invalidate หน้าวันนี้ */
 export function useTimerActions({ onError, onNeedsConfirm, onStopped }: Handlers) {
   const queryClient = useQueryClient()
-  const settle = () => queryClient.invalidateQueries({ queryKey: queryKeys.today })
+  const settle = () => {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.monthAll })
+    return queryClient.invalidateQueries({ queryKey: queryKeys.today })
+  }
 
   const start = useMutation({
     mutationFn: (questId: string) => callRpc('start_timer', { p_quest_id: questId }),

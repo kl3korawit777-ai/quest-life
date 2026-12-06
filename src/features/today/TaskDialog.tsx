@@ -18,10 +18,12 @@ interface Props {
   open: boolean
   /** null = งานใหม่ */
   task: TodayTask | null
+  /** วันครบกำหนดเริ่มต้นของงานใหม่ (YYYY-MM-DD) */
+  defaultDueDate?: string
   onClose: () => void
 }
 
-export function TaskDialog({ open, task, onClose }: Props) {
+export function TaskDialog({ open, task, defaultDueDate, onClose }: Props) {
   const queryClient = useQueryClient()
   const cats = useCategories()
   const profile = useProfile()
@@ -51,7 +53,7 @@ export function TaskDialog({ open, task, onClose }: Props) {
       setTitle('')
       setNotes('')
       setCategoryId('')
-      setDueDate('')
+      setDueDate(defaultDueDate ?? '')
       setDueTime('')
       setDifficulty('mid')
       setCoins(String(presets.mid))
@@ -84,6 +86,7 @@ export function TaskDialog({ open, task, onClose }: Props) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.today })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.monthAll })
       void queryClient.invalidateQueries({ queryKey: categoriesKey })
       onClose()
     },

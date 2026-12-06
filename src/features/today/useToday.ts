@@ -118,7 +118,10 @@ export function useToggleTask(onResult: (r: TaskToggleResult) => void, onError: 
       const code = codeOf(e)
       if (!isSilentRefetch(code)) onError(errorMessage(code))
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.today }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.monthAll })
+      return queryClient.invalidateQueries({ queryKey: queryKeys.today })
+    },
   })
 }
 
@@ -133,7 +136,10 @@ export function useLogQuest(onResult: (r: QuestLogResult) => void, onError: (mes
       const code = codeOf(e)
       if (!isSilentRefetch(code)) onError(errorMessage(code))
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.today }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.monthAll })
+      return queryClient.invalidateQueries({ queryKey: queryKeys.today })
+    },
   })
 }
 
@@ -148,6 +154,9 @@ export function useDeleteQuestLog(onResult: (r: QuestLogResult) => void, onError
       if (code === 'invalid_input') onError('ลบรายการนี้ไม่ได้ ต้องลบรายการที่ตามมาก่อน')
       else if (!isSilentRefetch(code)) onError(errorMessage(code))
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.today }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.monthAll })
+      return queryClient.invalidateQueries({ queryKey: queryKeys.today })
+    },
   })
 }

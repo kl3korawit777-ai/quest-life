@@ -178,7 +178,7 @@ Files to touch: `supabase/migrations/0006_goals.sql`, `src/features/goals/*`, `s
 | 1 งาน + Ledger | 🔶 โค้ดเสร็จ (migration `0002_tasks_ledger`, หน้าวันนี้, หมวดหมู่ใน /settings); `db:test` 107/107 ผ่านบน local; รอผู้ใช้สำรองข้อมูลแล้ว `npx supabase db push` (SETUP.md ข้อ 8); build/test ผ่านบน GitHub Actions |
 | 2 เควส + Log + Timer | 🔶 โค้ดเสร็จ (migration `0003_quests`, หน้าเควส, เควส/จับเวลา/ท้องฟ้าในหน้าวันนี้); `db:test` 232/232 ผ่านบน local; รอผู้ใช้สำรองข้อมูลแล้ว `npx supabase db push` แล้วลองใช้จริง 2–3 วัน; build/test ผ่านบน GitHub Actions |
 | 3 ร้านรางวัล | 🔶 โค้ดเสร็จ (migration `0004_rewards`, หน้ารางวัล, แผงรางวัลที่ใกล้แลกได้); `db:test` 279/279 ผ่านบน local; รอผู้ใช้สำรองข้อมูลแล้ว `npx supabase db push`; build/test ผ่านบน GitHub Actions |
-| 4 ปฏิทิน | — |
+| 4 ปฏิทิน | 🔶 โค้ดเสร็จ (migration `0005_month` = `get_month`, หน้า /calendar มุมมองเดือน/สัปดาห์); `db:test` 313/313 ผ่านบน local; รอผู้ใช้ `npx supabase db push` (migration นี้ไม่แก้ข้อมูล); build/test ผ่านบน GitHub Actions (ดูผลด้านล่าง) |
 | 5 สถิติ | — |
 | 6 Settings + ขัดเกลา | — |
 | 7 กระดานให้กำลังใจ | — |

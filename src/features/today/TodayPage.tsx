@@ -79,7 +79,10 @@ export function TodayPage() {
     },
   })
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.today })
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.monthAll })
+    return queryClient.invalidateQueries({ queryKey: queryKeys.today })
+  }
 
   const quickAdd = useMutation({
     mutationFn: async (title: string) => {
