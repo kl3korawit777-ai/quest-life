@@ -1,6 +1,6 @@
 -- pgTAP: 0005_month (Phase 4)  รันด้วย `supabase test db`
 begin;
-select plan(34);
+select plan(35);
 
 create schema if not exists tests;
 create or replace function tests.as_user(p_uid uuid) returns void language plpgsql as $$
@@ -87,11 +87,12 @@ select is(tests.day(2025, 3, '2025-03-07')->>'quests_completed', '1', 'weekly �
 select is(tests.day(2025, 3, '2025-03-07')->>'coins_earned', '30', 'coins ของ weekly ลงวันที่ 7');
 select is(tests.day(2025, 3, '2025-03-06')->>'quests_completed', '0', 'weekly วันที่ 6 ยังไม่ครบ');
 select is(tests.day(2025, 3, '2025-03-07')->>'quests_total', '3', 'total ไม่นับ weekly');
-select is(jsonb_array_length(tests.day(2025, 3, '2025-03-07')->'items'), 5, 'items 7 มี.ค.: งาน 1 + เควส daily 3 + weekly ที่ครบ 1');
+select is(jsonb_array_length(tests.day(2025, 3, '2025-03-07')->'items'), 1, 'items 7 มี.ค. (ศุกร์): มีแต่งาน (daily/weekly ไม่แสดง)');
 select is(tests.day(2025, 3, '2025-03-07')->'items'->0->>'color', '#2E8C86', 'สีงานตามหมวด');
 select is(tests.day(2025, 3, '2025-03-07')->'items'->0->>'kind', 'task', 'งานมาก่อนเควส');
-select is(tests.day(2025, 3, '2025-03-03')->'items'->1->>'done', 'true', 'เควสที่ทำแล้ววันนั้น done = true');
-select is(tests.day(2025, 3, '2025-03-04')->'items'->0->>'done', 'false', 'เควสที่ไม่ได้ทำ done = false');
+select is(tests.day(2025, 3, '2025-03-03')->'items'->0->>'done', 'true', 'เควสระบุวัน (จันทร์) ที่ทำแล้ว done = true');
+select is(tests.day(2025, 3, '2025-03-10')->'items'->0->>'done', 'false', 'เควสระบุวันที่ไม่ได้ทำ done = false');
+select is(jsonb_array_length(tests.day(2025, 3, '2025-03-04')->'items'), 0, 'วันอังคาร: เควสทุกวันไม่แสดงใน items');
 select is(tests.day(2025, 3, '2025-03-10')->>'quests_total', '4', 'archive: วันที่ end_date ยังนับ');
 select is(tests.day(2025, 3, '2025-03-11')->>'quests_total', '2', 'archive: หลัง end_date ไม่นับ');
 
