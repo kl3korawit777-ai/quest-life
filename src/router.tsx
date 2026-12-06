@@ -3,6 +3,8 @@ import { AppShell } from './components/layout/AppShell'
 import { ComingSoon } from './components/layout/ComingSoon'
 import { RequireAuth } from './features/auth/RequireAuth'
 import { LoginPage } from './features/auth/LoginPage'
+import { TodayPage } from './features/today/TodayPage'
+import { SettingsPage } from './features/settings/SettingsPage'
 
 // HashRouter: GitHub Pages ไม่รองรับ path routing ของ SPA
 export const router = createHashRouter([
@@ -13,14 +15,14 @@ export const router = createHashRouter([
       {
         element: <AppShell />,
         children: [
-          { path: '/', element: <ComingSoon title="วันนี้" /> },
+          { path: '/', element: <TodayPage /> },
           { path: '/calendar', element: <ComingSoon title="ปฏิทิน" /> },
           { path: '/quests', element: <ComingSoon title="เควส" /> },
           { path: '/goals', element: <ComingSoon title="เป้าหมาย" /> },
           { path: '/rewards', element: <ComingSoon title="รางวัล" /> },
           { path: '/board', element: <ComingSoon title="กระดาน" /> },
           { path: '/stats', element: <ComingSoon title="สถิติ" /> },
-          { path: '/settings', element: <ComingSoon title="ตั้งค่า" /> },
+          { path: '/settings', element: <SettingsPage /> },
         ],
       },
     ],
