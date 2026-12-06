@@ -248,6 +248,9 @@ isOneToOne: false
 "get_coin_history":
 { Args: { "p_before"?: string,"p_limit"?: number }; Returns: Json
                            },
+"get_month":
+{ Args: { "p_month": number,"p_year": number }; Returns: Json
+                           },
 "get_today":
 { Args: { "p_at"?: string }; Returns: Json
                            },
