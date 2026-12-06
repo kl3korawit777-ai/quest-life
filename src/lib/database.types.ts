@@ -71,6 +71,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"goals": {
+                  Row: {
+                    "bonus_coins": number,"created_at": string,"done_at": string | null,"due_date": string | null,"horizon": string,"id": string,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bonus_coins"?: number,"created_at"?: string,"done_at"?: string | null,"due_date"?: string | null,"horizon": string,"id"?: string,"title": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "bonus_coins"?: number,"created_at"?: string,"done_at"?: string | null,"due_date"?: string | null,"horizon"?: string,"id"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"ledger": {
                   Row: {
                     "client_request_id": string | null,"coins_delta": number,"created_at": string,"effective_date": string,"id": string,"reason": string,"ref_id": string | null,"ref_key": string | null,"ref_type": string | null,"reverses_id": string | null,"user_id": string
@@ -253,6 +267,9 @@ isOneToOne: false
               "check_name": string,"sample": Json,"violations": number
             }[]
                            },
+"complete_goal":
+{ Args: { "p_goal_id": string,"p_request_id": string }; Returns: Json
+                           },
 "complete_task":
 { Args: { "p_request_id": string,"p_task_id": string }; Returns: Json
                            },
@@ -308,6 +325,9 @@ isOneToOne: false
                            },
 "stop_timer":
 { Args: { "p_confirm_long"?: boolean,"p_minutes_override"?: number,"p_request_id": string }; Returns: Json
+                           },
+"uncomplete_goal":
+{ Args: { "p_goal_id": string,"p_request_id": string }; Returns: Json
                            },
 "uncomplete_task":
 { Args: { "p_request_id": string,"p_task_id": string }; Returns: Json
