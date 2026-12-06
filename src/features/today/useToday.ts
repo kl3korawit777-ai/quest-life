@@ -71,6 +71,7 @@ export interface TodayData {
   balance: number
   today_gain: number
   timer: TodayTimer | null
+  nearest_reward: { id: string; title: string; cost: number; icon_key: string } | null
   quests: TodayQuest[]
   tasks: { open: TodayTask[]; done_today: TodayTask[] }
 }

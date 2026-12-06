@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { errorMessage } from '../../lib/api/errors'
 import { queryKeys } from '../../lib/api/queries'
@@ -349,6 +350,40 @@ export function TodayPage() {
             onStop={() => timerActions.stop.mutate({})}
             onCancel={() => timerActions.cancel.mutate()}
           />
+          <Glass as="section" aria-labelledby="r-h" className="flex flex-col gap-3.5 p-6">
+            <h2 id="r-h" className="m-0 text-[17px] font-bold">
+              รางวัลที่ใกล้แลกได้
+            </h2>
+            {data && data.nearest_reward ? (
+              <div className="flex flex-col gap-2">
+                <span className="text-base font-semibold">{data.nearest_reward.title}</span>
+                <div className="flex items-center gap-2.5">
+                  <div
+                    role="img"
+                    aria-label={`มี Coins ${Math.max(0, Math.min(100, Math.round((balance / data.nearest_reward.cost) * 100)))}% ของราคา`}
+                    className="h-1.5 flex-1 overflow-hidden rounded-full bg-[rgba(19,48,58,0.1)]"
+                  >
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${Math.max(0, Math.min(100, Math.round((balance / data.nearest_reward.cost) * 100)))}%`,
+                        background: 'var(--coin)',
+                        transition: 'width .5s ease',
+                      }}
+                    />
+                  </div>
+                  <span className="num whitespace-nowrap text-[13px] font-semibold">
+                    {formatNumber(balance)}/{formatNumber(data.nearest_reward.cost)}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              data && <p className="m-0 text-[15px] text-[var(--ink-soft)]">ยังไม่มีรางวัล เพิ่มได้ที่หน้ารางวัล</p>
+            )}
+            <Link to="/rewards" className="press inline-flex min-h-11 items-center text-sm font-semibold text-[var(--ink)] underline">
+              ไปที่หน้ารางวัล
+            </Link>
+          </Glass>
         </aside>
       </div>
 

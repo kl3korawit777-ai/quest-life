@@ -177,7 +177,7 @@ Files to touch: `supabase/migrations/0006_goals.sql`, `src/features/goals/*`, `s
 | 0 โครง + Login + Deploy | 🔶 โค้ดเสร็จ รอผู้ใช้ทำ `docs/SETUP.md` (`db:test` 61/61 ผ่านบน Supabase local; `npm run build`/`npm test` ยังรันบนเครื่องนี้ไม่ได้เพราะ Application Control บล็อก rollup — ผ่านบน GitHub Actions แล้วในรอบก่อน) |
 | 1 งาน + Ledger | 🔶 โค้ดเสร็จ (migration `0002_tasks_ledger`, หน้าวันนี้, หมวดหมู่ใน /settings); `db:test` 107/107 ผ่านบน local; รอผู้ใช้สำรองข้อมูลแล้ว `npx supabase db push` (SETUP.md ข้อ 8); build/test ผ่านบน GitHub Actions |
 | 2 เควส + Log + Timer | 🔶 โค้ดเสร็จ (migration `0003_quests`, หน้าเควส, เควส/จับเวลา/ท้องฟ้าในหน้าวันนี้); `db:test` 232/232 ผ่านบน local; รอผู้ใช้สำรองข้อมูลแล้ว `npx supabase db push` แล้วลองใช้จริง 2–3 วัน; build/test ผ่านบน GitHub Actions |
-| 3 ร้านรางวัล | — |
+| 3 ร้านรางวัล | 🔶 โค้ดเสร็จ (migration `0004_rewards`, หน้ารางวัล, แผงรางวัลที่ใกล้แลกได้); `db:test` 279/279 ผ่านบน local; รอผู้ใช้สำรองข้อมูลแล้ว `npx supabase db push`; build/test ผ่านบน GitHub Actions |
 | 4 ปฏิทิน | — |
 | 5 สถิติ | — |
 | 6 Settings + ขัดเกลา | — |
