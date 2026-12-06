@@ -1,10 +1,8 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { useQueryClient } from '@tanstack/react-query'
 import { Sky } from './Sky'
 import { Icon, Logo, type IconName } from '../ui'
 import { supabase } from '../../lib/supabase'
-import { DEFAULT_SKY_PROGRESS } from '../../lib/sky'
-import { queryKeys } from '../../lib/api/queries'
+import { useSkyProgress } from './useSkyProgress'
 
 /** เมนู 8 รายการตามลำดับในดีไซน์ (docs/design/Main.dc.html) */
 export const NAV_ITEMS: readonly { to: string; label: string; icon: IconName }[] = [
@@ -19,9 +17,7 @@ export const NAV_ITEMS: readonly { to: string; label: string; icon: IconName }[]
 ]
 
 export function AppShell() {
-  const queryClient = useQueryClient()
-  // หน้าอื่นใช้ p ล่าสุดของวันนี้ที่ cache ไว้ (หน้าวันนี้จะเขียนค่านี้ใน Phase 1+) ไม่มี = 0.25
-  const progress = queryClient.getQueryData<number>(queryKeys.skyProgress) ?? DEFAULT_SKY_PROGRESS
+  const progress = useSkyProgress()
 
   return (
     <Sky progress={progress}>

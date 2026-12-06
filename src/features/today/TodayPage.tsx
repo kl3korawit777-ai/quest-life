@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { errorMessage } from '../../lib/api/errors'
@@ -7,7 +7,11 @@ import { formatDateShort, formatDayLong, formatNumber } from '../../lib/format'
 import { Button, CoinFloat, CoinIcon, Dialog, Glass, useToast, type CoinFloatItem } from '../../components/ui'
 import { difficultyCoins, useProfile } from '../settings/useProfile'
 import { TaskDialog } from './TaskDialog'
-import { useToday, useToggleTask, type TodayTask } from './useToday'
+import { QuestCard } from './QuestCard'
+import { TimerPanel } from '../timer/TimerPanel'
+import { StopTimerDialog } from '../timer/StopTimerDialog'
+import { useElapsedSeconds, useTimerActions } from '../timer/useTimer'
+import { useDeleteQuestLog, useLogQuest, useToday, useToggleTask, type TodayTask } from './useToday'
 
 const AMBER = '#9A5B12'
 
@@ -56,6 +60,24 @@ export function TodayPage() {
     (m) => toast.show(m, 'error'),
   )
 
+  const logQuest = useLogQuest(
+    (r) => showDelta(r.coins_delta),
+    (m) => toast.show(m, 'error'),
+  )
+  const delLog = useDeleteQuestLog(
+    (r) => showDelta(r.coins_delta),
+    (m) => toast.show(m, 'error'),
+  )
+  const [needsConfirm, setNeedsConfirm] = useState<number | null>(null)
+  const timerActions = useTimerActions({
+    onError: (m) => toast.show(m, 'error'),
+    onNeedsConfirm: (elapsed) => setNeedsConfirm(elapsed),
+    onStopped: (r) => {
+      setNeedsConfirm(null)
+      showDelta(r.coins_delta)
+    },
+  })
+
   const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.today })
 
   const quickAdd = useMutation({
@@ -99,6 +121,23 @@ export function TodayPage() {
   }
 
   const data = today.data
+  const elapsedSec = useElapsedSeconds(data?.timer ?? null, data?.server_now, today.dataUpdatedAt)
+
+  // p ของท้องฟ้า: เควส daily/days ที่ครบ / ทั้งหมดของวันนี้ (weekly ไม่นับ) — เก็บไว้ให้หน้าอื่นใช้
+  const dailyQuests = data?.quests.filter((q) => q.schedule.kind !== 'times_per_week') ?? []
+  const doneQuests = dailyQuests.filter((q) => q.completed).length
+  const p = dailyQuests.length > 0 ? doneQuests / dailyQuests.length : 0
+  useEffect(() => {
+    if (data) queryClient.setQueryData(queryKeys.skyProgress, p)
+  }, [data !== undefined, p, queryClient]) // eslint-disable-line react-hooks/exhaustive-deps
+  const greeting =
+    dailyQuests.length === 0
+      ? 'ยังไม่มีเควสวันนี้'
+      : doneQuests === 0
+        ? 'ยังไม่เริ่มเควสวันนี้'
+        : doneQuests === dailyQuests.length
+          ? 'ครบทุกเควสวันนี้แล้ว ฟ้าสว่างเต็มที่'
+          : 'ฟ้าสว่างขึ้นทุกเควสที่ทำครบ'
   const pendingId = toggle.isPending ? toggle.variables?.taskId : undefined
 
   function row(t: TodayTask, done: boolean) {
@@ -174,8 +213,25 @@ export function TodayPage() {
   return (
     <>
       <header className="px-1.5 pt-2">
-        <h1 className="m-0 text-[40px] font-bold leading-[1.15] tracking-tight">วันนี้</h1>
-        <p className="m-0 text-base text-[var(--ink-soft)]">{data ? formatDayLong(data.day) : ' '}</p>
+        <p className="m-0 mb-1 text-[15px] text-[var(--ink-soft)]">{data ? greeting : ' '}</p>
+        <h1 className="m-0 text-[40px] font-bold leading-[1.15] tracking-tight">{data ? formatDayLong(data.day) : 'วันนี้'}</h1>
+        {data && dailyQuests.length > 0 && (
+          <div className="mt-4 flex items-center gap-3">
+            <div
+              role="img"
+              aria-label={`ทำเควสครบ ${doneQuests} จาก ${dailyQuests.length} เควส`}
+              className="h-2 flex-1 overflow-hidden rounded-full bg-[rgba(19,48,58,0.12)]"
+            >
+              <div
+                className="h-full rounded-full"
+                style={{ width: `${Math.round(p * 100)}%`, background: 'linear-gradient(90deg,#E9A23B,#F2C46B)', transition: 'width .8s ease' }}
+              />
+            </div>
+            <span className="whitespace-nowrap text-sm font-semibold">
+              เควสครบ {doneQuests} จาก {dailyQuests.length}
+            </span>
+          </div>
+        )}
       </header>
 
       {today.isError && (
@@ -191,6 +247,30 @@ export function TodayPage() {
 
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[2_1_420px] flex-col gap-5">
+          <Glass as="section" aria-labelledby="q-h" className="flex flex-col gap-3 p-[22px]">
+            <div className="flex items-baseline justify-between gap-3 px-1">
+              <h2 id="q-h" className="m-0 text-xl font-bold">
+                เควสวันนี้
+              </h2>
+              <span className="text-sm text-[var(--ink-soft)]">ครบเป้าแล้วได้ Coins ทันที</span>
+            </div>
+            {data && data.quests.length === 0 && (
+              <p className="m-0 px-1 text-[15px] text-[var(--ink-soft)]">วันนี้ยังไม่มีเควสที่ถึงรอบ สร้างเควสได้ที่หน้า “เควส”</p>
+            )}
+            {data?.quests.map((q) => (
+              <QuestCard
+                key={q.id}
+                quest={q}
+                timer={data.timer}
+                runningMinutes={data.timer?.quest_id === q.id ? Math.floor(elapsedSec / 60) : 0}
+                busy={(logQuest.isPending && logQuest.variables?.questId === q.id) || delLog.isPending || timerActions.start.isPending}
+                onLog={(value) => logQuest.mutate({ questId: q.id, value })}
+                onStartTimer={() => timerActions.start.mutate(q.id)}
+                onDeleteLog={(logId) => delLog.mutate({ logId })}
+              />
+            ))}
+          </Glass>
+
           <Glass as="section" aria-labelledby="t-h" className="flex flex-col gap-2.5 p-[22px]">
             <div className="flex items-baseline justify-between gap-3 px-1">
               <h2 id="t-h" className="m-0 text-xl font-bold">
@@ -262,8 +342,26 @@ export function TodayPage() {
             </span>
             <CoinFloat items={floats} />
           </Glass>
+          <TimerPanel
+            timer={data?.timer ?? null}
+            elapsedSeconds={elapsedSec}
+            busy={timerActions.stop.isPending || timerActions.cancel.isPending}
+            onStop={() => timerActions.stop.mutate({})}
+            onCancel={() => timerActions.cancel.mutate()}
+          />
         </aside>
       </div>
+
+      <StopTimerDialog
+        open={needsConfirm !== null}
+        elapsedMinutes={needsConfirm ?? 0}
+        startedAt={data?.timer?.started_at ?? null}
+        busy={timerActions.stop.isPending || timerActions.cancel.isPending}
+        onClose={() => setNeedsConfirm(null)}
+        onSaveAll={() => timerActions.stop.mutate({ confirmLong: true })}
+        onOverride={(minutesOverride) => timerActions.stop.mutate({ minutesOverride })}
+        onDiscard={() => timerActions.cancel.mutate(undefined, { onSuccess: () => setNeedsConfirm(null) })}
+      />
 
       <TaskDialog open={formOpen} task={editing} onClose={() => setFormOpen(false)} />
 

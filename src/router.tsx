@@ -4,6 +4,7 @@ import { ComingSoon } from './components/layout/ComingSoon'
 import { RequireAuth } from './features/auth/RequireAuth'
 import { LoginPage } from './features/auth/LoginPage'
 import { TodayPage } from './features/today/TodayPage'
+import { QuestsPage } from './features/quests/QuestsPage'
 import { SettingsPage } from './features/settings/SettingsPage'
 
 // HashRouter: GitHub Pages ไม่รองรับ path routing ของ SPA
@@ -17,7 +18,7 @@ export const router = createHashRouter([
         children: [
           { path: '/', element: <TodayPage /> },
           { path: '/calendar', element: <ComingSoon title="ปฏิทิน" /> },
-          { path: '/quests', element: <ComingSoon title="เควส" /> },
+          { path: '/quests', element: <QuestsPage /> },
           { path: '/goals', element: <ComingSoon title="เป้าหมาย" /> },
           { path: '/rewards', element: <ComingSoon title="รางวัล" /> },
           { path: '/board', element: <ComingSoon title="กระดาน" /> },
