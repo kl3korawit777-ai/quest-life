@@ -1,6 +1,7 @@
 import { createHashRouter, Navigate } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { CalendarPage } from './features/calendar/CalendarPage'
+import { StatsPage } from './features/stats/StatsPage'
 import { ComingSoon } from './components/layout/ComingSoon'
 import { RequireAuth } from './features/auth/RequireAuth'
 import { LoginPage } from './features/auth/LoginPage'
@@ -24,7 +25,7 @@ export const router = createHashRouter([
           { path: '/goals', element: <ComingSoon title="เป้าหมาย" /> },
           { path: '/rewards', element: <RewardsPage /> },
           { path: '/board', element: <ComingSoon title="กระดาน" /> },
-          { path: '/stats', element: <ComingSoon title="สถิติ" /> },
+          { path: '/stats', element: <StatsPage /> },
           { path: '/settings', element: <SettingsPage /> },
         ],
       },
