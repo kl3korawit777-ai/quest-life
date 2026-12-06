@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { errorMessage } from '../../lib/api/errors'
@@ -68,6 +68,30 @@ function useOpenCounts() {
   })
 }
 
+/** สีของหมวดที่มีอยู่แล้ว: เลือกแล้วบันทึกอัตโนมัติ (debounce 400 ms) */
+function RowColor({ cat, onSave }: { cat: CategoryRow; onSave: (id: string, color: string) => void }) {
+  const [value, setValue] = useState(cat.color)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => setValue(cat.color), [cat.color])
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+  return (
+    <label className="grid h-11 w-11 flex-none cursor-pointer place-items-center" title="เปลี่ยนสีหมวด">
+      <span className="sr-only">เปลี่ยนสีหมวด {cat.name}</span>
+      <input
+        type="color"
+        value={value.toLowerCase()}
+        onChange={(e) => {
+          const v = e.target.value.toUpperCase()
+          setValue(v)
+          if (timer.current) clearTimeout(timer.current)
+          timer.current = setTimeout(() => onSave(cat.id, v), 400)
+        }}
+        className="h-7 w-7 cursor-pointer rounded-full border border-[var(--line)] bg-transparent p-0.5"
+      />
+    </label>
+  )
+}
+
 function errCode(e: unknown): string | undefined {
   return (e as { code?: string } | null)?.code
 }
@@ -97,6 +121,18 @@ export function CategoriesSection() {
       refresh()
     },
     onError: (e) => setError(errCode(e) === '23505' ? 'มีหมวดชื่อนี้อยู่แล้ว' : errorMessage(errCode(e))),
+  })
+
+  const recolor = useMutation({
+    mutationFn: async ({ id, color: c }: { id: string; color: string }) => {
+      const { error: e } = await supabase.from('categories').update({ color: c }).eq('id', id)
+      if (e) throw e
+    },
+    onSuccess: refresh,
+    onError: (e) => {
+      setError(errorMessage(errCode(e)))
+      refresh()
+    },
   })
 
   const hide = useMutation({
@@ -153,7 +189,7 @@ export function CategoriesSection() {
           const n = counts.data?.get(c.id) ?? 0
           return (
             <li key={c.id} className="flex min-h-12 items-center gap-3 border-b border-[var(--line-soft)]">
-              <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full" style={{ background: c.color }} />
+              <RowColor cat={c} onSave={(id, col) => recolor.mutate({ id, color: col })} />
               <span className="flex-1 text-base">{c.name}</span>
               <span className="text-[13px] text-[var(--ink-soft)]">{n ? `${n} งานค้าง` : 'ไม่มีงานค้าง'}</span>
               <button
