@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "categories": {
+            "active_timers": {
+                  Row: {
+                    "quest_id": string,"started_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "quest_id": string,"started_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "quest_id"?: string,"started_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "active_timers_quest_fk"
+      columns: ["user_id","quest_id"]
+isOneToOne: false
+      referencedRelation: "quests"
+      referencedColumns: ["user_id","id"]
+    }
+                  ]
+                },"categories": {
                   Row: {
                     "archived_at": string | null,"color": string,"created_at": string,"id": string,"name": string,"sort_order": number,"updated_at": string,"user_id": string
                   }
@@ -71,6 +91,66 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"quest_completions": {
+                  Row: {
+                    "completed_at": string,"completed_on": string,"id": string,"period_key": string,"quest_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string,"completed_on": string,"id"?: string,"period_key": string,"quest_id": string,"user_id"?: string
+                  }
+                  Update: {
+                    "completed_at"?: string,"completed_on"?: string,"id"?: string,"period_key"?: string,"quest_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quest_completions_quest_fk"
+      columns: ["user_id","quest_id"]
+isOneToOne: false
+      referencedRelation: "quests"
+      referencedColumns: ["user_id","id"]
+    }
+                  ]
+                },"quest_logs": {
+                  Row: {
+                    "client_request_id": string | null,"created_at": string,"ended_at": string | null,"id": string,"log_date": string,"note": string | null,"quest_id": string,"source": string,"started_at": string | null,"user_id": string,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_request_id"?: string | null,"created_at"?: string,"ended_at"?: string | null,"id"?: string,"log_date": string,"note"?: string | null,"quest_id": string,"source": string,"started_at"?: string | null,"user_id"?: string,"value": number
+                  }
+                  Update: {
+                    "client_request_id"?: string | null,"created_at"?: string,"ended_at"?: string | null,"id"?: string,"log_date"?: string,"note"?: string | null,"quest_id"?: string,"source"?: string,"started_at"?: string | null,"user_id"?: string,"value"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quest_logs_quest_fk"
+      columns: ["user_id","quest_id"]
+isOneToOne: false
+      referencedRelation: "quests"
+      referencedColumns: ["user_id","id"]
+    }
+                  ]
+                },"quests": {
+                  Row: {
+                    "active": boolean,"archived_at": string | null,"category_id": string | null,"coins": number,"created_at": string,"end_date": string | null,"goal_type": string,"goal_value": number,"id": string,"schedule": NonNullable<Json>,"sort_order": number,"start_date": string,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"archived_at"?: string | null,"category_id"?: string | null,"coins": number,"created_at"?: string,"end_date"?: string | null,"goal_type": string,"goal_value": number,"id"?: string,"schedule": NonNullable<Json>,"sort_order"?: number,"start_date"?: string,"title": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"archived_at"?: string | null,"category_id"?: string | null,"coins"?: number,"created_at"?: string,"end_date"?: string | null,"goal_type"?: string,"goal_value"?: number,"id"?: string,"schedule"?: NonNullable<Json>,"sort_order"?: number,"start_date"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quests_category_fk"
+      columns: ["user_id","category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["user_id","id"]
+    }
+                  ]
                 },"request_log": {
                   Row: {
                     "args_hash": string,"client_request_id": string,"created_at": string,"result": NonNullable<Json>,"rpc": string,"user_id": string
@@ -111,7 +191,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "check_ledger":
+            "cancel_timer":
+{ Args: { "p_request_id": string }; Returns: Json
+                           },
+"check_ledger":
 { Args: Record<PropertyKey, never>; Returns: {
               "check_name": string,"sample": Json,"violations": number
             }[]
@@ -119,11 +202,23 @@ isOneToOne: false
 "complete_task":
 { Args: { "p_request_id": string,"p_task_id": string }; Returns: Json
                            },
+"delete_quest_log":
+{ Args: { "p_log_id": string,"p_request_id": string }; Returns: Json
+                           },
 "get_today":
 { Args: { "p_at"?: string }; Returns: Json
                            },
+"is_due_on":
+{ Args: { "p_day": string,"p_end": string,"p_schedule": Json,"p_start": string }; Returns: boolean
+                           },
+"is_valid_schedule":
+{ Args: { "s": Json }; Returns: boolean
+                           },
 "is_valid_settings":
 { Args: { "s": Json }; Returns: boolean
+                           },
+"log_quest":
+{ Args: { "p_log_date"?: string,"p_note"?: string,"p_quest_id": string,"p_request_id": string,"p_value": number }; Returns: Json
                            },
 "period_bounds":
 { Args: { "p_day": string,"p_kind": string }; Returns: {
@@ -141,6 +236,12 @@ isOneToOne: false
                            },
 "period_key_pure":
 { Args: { "p_day": string,"p_kind": string }; Returns: string
+                           },
+"start_timer":
+{ Args: { "p_quest_id": string,"p_request_id": string }; Returns: Json
+                           },
+"stop_timer":
+{ Args: { "p_confirm_long"?: boolean,"p_minutes_override"?: number,"p_request_id": string }; Returns: Json
                            },
 "uncomplete_task":
 { Args: { "p_request_id": string,"p_task_id": string }; Returns: Json
