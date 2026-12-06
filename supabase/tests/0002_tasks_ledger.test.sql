@@ -157,7 +157,7 @@ select tests.as_service();
 -- =========================================================================
 select throws_ok($$update public.ledger set coins_delta = 1$$, '55000', null, 'ledger UPDATE ไม่ได้แม้เป็นเจ้าของ');
 select throws_ok($$delete from public.ledger$$, '55000', null, 'ledger DELETE ไม่ได้แม้เป็นเจ้าของ');
-select throws_ok($$truncate public.ledger$$, '55000', null, 'ledger TRUNCATE ไม่ได้แม้เป็นเจ้าของ');
+select throws_ok($$truncate public.ledger$$, null, null, 'ledger TRUNCATE ไม่ได้แม้เป็นเจ้าของ (trigger หรือ FK ก็ได้)');
 
 select tests.as_user('aaaaaaaa-0000-0000-0000-000000000001');
 select is((select coalesce(sum(violations), 0)::int from public.check_ledger()), 0, 'check_ledger ไม่พบข้อผิดหลังใช้งานปกติ');

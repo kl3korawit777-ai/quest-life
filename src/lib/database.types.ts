@@ -151,6 +151,32 @@ isOneToOne: false
       referencedColumns: ["user_id","id"]
     }
                   ]
+                },"redemptions": {
+                  Row: {
+                    "cost": number,"created_at": string,"id": string,"ledger_id": string,"reward_id": string,"reward_title": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cost": number,"created_at"?: string,"id"?: string,"ledger_id": string,"reward_id": string,"reward_title": string,"user_id"?: string
+                  }
+                  Update: {
+                    "cost"?: number,"created_at"?: string,"id"?: string,"ledger_id"?: string,"reward_id"?: string,"reward_title"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "redemptions_ledger_fk"
+      columns: ["user_id","ledger_id"]
+isOneToOne: false
+      referencedRelation: "ledger"
+      referencedColumns: ["user_id","id"]
+    },{
+      foreignKeyName: "redemptions_reward_fk"
+      columns: ["user_id","reward_id"]
+isOneToOne: false
+      referencedRelation: "rewards"
+      referencedColumns: ["user_id","id"]
+    }
+                  ]
                 },"request_log": {
                   Row: {
                     "args_hash": string,"client_request_id": string,"created_at": string,"result": NonNullable<Json>,"rpc": string,"user_id": string
@@ -161,6 +187,20 @@ isOneToOne: false
                   }
                   Update: {
                     "args_hash"?: string,"client_request_id"?: string,"created_at"?: string,"result"?: NonNullable<Json>,"rpc"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"rewards": {
+                  Row: {
+                    "archived_at": string | null,"cost": number,"created_at": string,"icon_key": string,"id": string,"stock_remaining": number | null,"title": string,"type": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"cost": number,"created_at"?: string,"icon_key": string,"id"?: string,"stock_remaining"?: number | null,"title": string,"type": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"cost"?: number,"created_at"?: string,"icon_key"?: string,"id"?: string,"stock_remaining"?: number | null,"title"?: string,"type"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -205,6 +245,9 @@ isOneToOne: false
 "delete_quest_log":
 { Args: { "p_log_id": string,"p_request_id": string }; Returns: Json
                            },
+"get_coin_history":
+{ Args: { "p_before"?: string,"p_limit"?: number }; Returns: Json
+                           },
 "get_today":
 { Args: { "p_at"?: string }; Returns: Json
                            },
@@ -236,6 +279,9 @@ isOneToOne: false
                            },
 "period_key_pure":
 { Args: { "p_day": string,"p_kind": string }; Returns: string
+                           },
+"redeem_reward":
+{ Args: { "p_request_id": string,"p_reward_id": string }; Returns: Json
                            },
 "start_timer":
 { Args: { "p_quest_id": string,"p_request_id": string }; Returns: Json
