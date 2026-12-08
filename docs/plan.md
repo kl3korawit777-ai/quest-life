@@ -174,12 +174,12 @@ Files to touch: `supabase/migrations/0006_goals.sql`, `src/features/goals/*`, `s
 | ดีไซน์ทุกหน้า (แคนวาส Design) | ✅ 9 หน้า รวมกระดานและเป้าหมาย |
 | แบบหลังบ้าน | ✅ อนุมัติ 6 ธ.ค. 2569 (`docs/backend.md`) |
 | prompt ทุก phase + CLAUDE.md | ✅ อยู่ใน `prompts/` |
-| 0 โครง + Login + Deploy | 🔶 โค้ดเสร็จ รอผู้ใช้ทำ `docs/SETUP.md` (`db:test` 61/61 ผ่านบน Supabase local; `npm run build`/`npm test` ยังรันบนเครื่องนี้ไม่ได้เพราะ Application Control บล็อก rollup — ผ่านบน GitHub Actions แล้วในรอบก่อน) |
-| 1 งาน + Ledger | 🔶 โค้ดเสร็จ (migration `0002_tasks_ledger`, หน้าวันนี้, หมวดหมู่ใน /settings); `db:test` 107/107 ผ่านบน local; รอผู้ใช้สำรองข้อมูลแล้ว `npx supabase db push` (SETUP.md ข้อ 8); build/test ผ่านบน GitHub Actions |
-| 2 เควส + Log + Timer | 🔶 โค้ดเสร็จ (migration `0003_quests`, หน้าเควส, เควส/จับเวลา/ท้องฟ้าในหน้าวันนี้); `db:test` 232/232 ผ่านบน local; รอผู้ใช้สำรองข้อมูลแล้ว `npx supabase db push` แล้วลองใช้จริง 2–3 วัน; build/test ผ่านบน GitHub Actions |
-| 3 ร้านรางวัล | 🔶 โค้ดเสร็จ (migration `0004_rewards`, หน้ารางวัล, แผงรางวัลที่ใกล้แลกได้); `db:test` 279/279 ผ่านบน local; รอผู้ใช้สำรองข้อมูลแล้ว `npx supabase db push`; build/test ผ่านบน GitHub Actions |
-| 4 ปฏิทิน | 🔶 โค้ดเสร็จ (migration `0005_month` = `get_month`, หน้า /calendar มุมมองเดือน/สัปดาห์); `db:test` 313/313 ผ่านบน local; รอผู้ใช้ `npx supabase db push` (migration นี้ไม่แก้ข้อมูล); build/test ผ่านบน GitHub Actions (ดูผลด้านล่าง) |
-| 5 สถิติ | 🔶 โค้ดเสร็จ (migration `0006_stats` = `get_stats`, หน้า /stats); `db:test` 353/353 ผ่านบน local; รอผู้ใช้ `npx supabase db push` (migration นี้ไม่แก้ข้อมูล); build/test ผ่านบน GitHub Actions |
-| 6 ตั้งค่า + ธีม + ขัดเกลา | 🔶 โค้ดเสร็จ (หน้า /settings, ธีมสว่าง/มืด/ตามเครื่อง, สีหลัก, ความทึบกระจก, กติกา Coins, skeleton/error + ลองใหม่, ไอคอน PWA); ไม่มี migration; build/test ผ่านบน GitHub Actions; ยังไม่ได้ทดสอบมือบนเบราว์เซอร์/อุปกรณ์จริง |
-| 7 กระดานให้กำลังใจ | 🔶 โค้ดเสร็จ (migration `0007_board`, หน้า /board: ลากวางบนจอ ≥ 768px, รายการ 2 คอลัมน์บนมือถือ); `db:test` 383/383 ผ่านบน local; รอผู้ใช้ `npx supabase db push` (ตารางใหม่ ไม่แตะข้อมูลเดิม); build/test ผ่านบน GitHub Actions; ยังไม่ได้ทดสอบมือบนเบราว์เซอร์/อุปกรณ์จริง |
-| 8 เป้าหมาย | 🔶 โค้ดเสร็จ (migration `0008_goals` = goals + complete/uncomplete_goal + check_ledger v4 + label ประวัติ Coins, หน้า /goals); `db:test` 417/417 ผ่านบน local; รอผู้ใช้สำรองข้อมูลแล้ว `npx supabase db push`; build/test ผ่านบน GitHub Actions; ยังไม่ได้ทดสอบมือบนเบราว์เซอร์ |
+| 0 โครง + Login + Deploy | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 8 ธ.ค. 2569) |
+| 1 งาน + Ledger | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 8 ธ.ค. 2569) |
+| 2 เควส + Log + Timer | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 8 ธ.ค. 2569) |
+| 3 ร้านรางวัล | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 8 ธ.ค. 2569) |
+| 4 ปฏิทิน | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 8 ธ.ค. 2569) |
+| 5 สถิติ | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 8 ธ.ค. 2569) |
+| 6 ตั้งค่า + ธีม + ขัดเกลา | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 8 ธ.ค. 2569) |
+| 7 กระดานให้กำลังใจ | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 8 ธ.ค. 2569) |
+| 8 เป้าหมาย | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 8 ธ.ค. 2569) |
