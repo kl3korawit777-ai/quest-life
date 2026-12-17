@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Sky } from './Sky'
 import { Icon, Logo, type IconName } from '../ui'
+import { AppNav } from '../../features/apps/AppNav'
 import { useProfile } from '../../features/settings/useProfile'
 import { setTheme } from '../../lib/theme'
 import { useSkyProgress } from './useSkyProgress'
@@ -93,6 +94,7 @@ export function AppShell() {
               </NavLink>
             ))}
           </div>
+          <AppNav />
         </nav>
         <main className={`box-border flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6 lg:p-8 ${collapsed ? 'pt-[72px] sm:pt-[76px] lg:pt-[76px]' : ''}`}>
           <Outlet />

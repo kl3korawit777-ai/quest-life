@@ -16,6 +16,7 @@ export const RPC_ERROR_CODES = [
   'no_active_timer',
   'timer_needs_confirm',
   'board_full',
+  'links_full',
 ] as const
 
 export type RpcErrorCode = (typeof RPC_ERROR_CODES)[number]
@@ -35,6 +36,7 @@ const MESSAGES: Record<string, string> = {
   no_active_timer: 'หยุดจับเวลาไปแล้ว',
   timer_needs_confirm: 'จับเวลานานผิดปกติ ต้องยืนยันก่อนบันทึก',
   board_full: 'กระดานเต็มแล้ว (200 ชิ้น) ลบบางชิ้นก่อน',
+  links_full: 'เพิ่มแอปได้สูงสุด 20 แอป ลบบางแอปก่อน',
   // รหัส Postgres จาก CRUD ตรง
   '23514': 'ข้อมูลไม่ถูกต้อง ตรวจแล้วลองใหม่',
   '23505': 'ชื่อซ้ำ ใช้ชื่ออื่น',

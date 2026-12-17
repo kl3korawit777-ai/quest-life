@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Button, Dialog, Field, Glass, Icon, Segmented, Switch } from '../../components/ui'
 import { supabase } from '../../lib/supabase'
 import { ACCENTS, GLASS_MAX, GLASS_MIN, glassAlphaFor, setTheme, useResolvedTheme, useThemeSettings, type ThemeChoice } from '../../lib/theme'
+import { AppLinksSection } from '../apps/AppLinksSection'
 import { useAuth } from '../auth/AuthProvider'
 import { CategoriesSection } from './CategoriesSection'
 import { DEFAULT_DIFFICULTY_COINS, useProfile, useProfileSaver, type DayStart } from './useProfile'
@@ -193,6 +194,7 @@ export function SettingsPage() {
         </Glass>
 
         <CategoriesSection />
+        <AppLinksSection />
       </div>
 
       <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">

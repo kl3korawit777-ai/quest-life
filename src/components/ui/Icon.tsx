@@ -23,6 +23,17 @@ export const ICON_PATHS = {
   plus: 'M12 5v14M5 12h14',
   menu: 'M4 7h16M4 12h16M4 17h16',
   logout: 'M9 4H5v16h4M16 8l4 4-4 4M20 12H9',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
+  external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  chart: 'M4 4v16h16M7 15l4-5 3 3 5-6',
+  card: 'M3 6h18v12H3zM3 10h18M7 15h4',
+  book: 'M12 6C9 4 6 4 4 5v14c2-1 5-1 8 1 3-2 6-2 8-1V5c-2-1-5-1-8 1zM12 6v14',
+  flask: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8',
+  code: 'M8 8l-4 4 4 4M16 8l4 4-4 4M13 5l-2 14',
+  star: 'M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z',
+  heart: 'M12 20C5 15 3 12 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 3-2 6-9 11z',
 } as const
 
 export type IconName = keyof typeof ICON_PATHS
