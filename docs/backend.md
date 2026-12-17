@@ -241,6 +241,20 @@ Trigger BEFORE INSERT จำกัด ≤ 200 แถวต่อผู้ใช�
 
 Index: `(user_id, horizon)`
 
+**app_links** (Phase 9 — แอปของฉัน, ไม่เกี่ยวกับ Coins)
+
+| column | type | constraint |
+|---|---|---|
+| id, user_id | | |
+| title | text | NOT NULL, CHECK `char_length(btrim(title)) BETWEEN 1 AND 40` |
+| url | text | NOT NULL, CHECK `char_length(url) <= 300 AND url ~ '^https://[^[:space:]]+$'` (กัน `javascript:`/`http:`) |
+| icon_key | text | NOT NULL DEFAULT 'globe', CHECK in (globe, chart, card, book, flask, code, star, heart) |
+| color | text | NOT NULL, CHECK `~ '^#[0-9A-Fa-f]{6}$'` |
+| sort_order | int | NOT NULL DEFAULT 0 |
+| created_at, updated_at | timestamptz | `updated_at` ผ่าน `app_private.touch_updated_at` |
+
+Trigger BEFORE INSERT จำกัด ≤ 20 แถวต่อผู้ใช้ (`links_full`) Index: `(user_id, sort_order)`
+
 ### 2.2 RLS และสิทธิ์ต่อตาราง
 
 ทุก policy เป็น `TO authenticated` ใช้ `user_id = (select auth.uid())` ทุกตาราง `ENABLE` + `FORCE ROW LEVEL SECURITY` และ `anon` ไม่ได้สิทธิ์อะไรเลย
@@ -260,6 +274,7 @@ Index: `(user_id, horizon)`
 | redemptions | ✔ | ✘ | ✘ | ✘ | |
 | board_items | ✔ | ✔ | ✔ | ✔ | CRUD ตรง |
 | goals | ✔ | ✔ | ✔ ไม่รวม `done_at` | ✔ | ledger คงอยู่ |
+| app_links | ✔ | ✔ | ✔ (title, url, icon_key, color, sort_order) | ✔ | CRUD ตรง (Phase 9) |
 
 **Ledger append-only สองชั้น**: (1) ไม่ GRANT INSERT/UPDATE/DELETE ให้ client (2) trigger `BEFORE UPDATE OR DELETE` และ `BEFORE TRUNCATE` raise exception แม้เจ้าของตารางเรียก อนุญาตเฉพาะเมื่อ `current_setting('app.allow_ledger_delete', true) = 'on'` (ไว้ลบ user อย่างจงใจใน SQL editor)
 
@@ -380,7 +395,7 @@ Result: `jsonb {ok:true, replayed:bool, balance:int, ...}`
 
 Helpers (`app_private`): `award(user, coins, reason, ref_type, ref_id, ref_key, eff_date, req)` (ข้ามถ้า coins = 0 หรือมี award ค้าง), `reverse_latest(user, ref_type, ref_id, ref_key)`, `balance(user)` ทุกฟังก์ชันมีเวอร์ชัน `*_at(..., p_at timestamptz)` ให้ test ฉีดเวลาได้
 
-**รหัส error**: `unauthenticated`, `not_found` (รวมของผู้ใช้อื่น ไม่แยก), `invalid_input`, `already_completed`, `not_completed`, `insufficient_coins`, `reward_sold_out`, `reward_archived`, `quest_inactive`, `not_due`, `timer_already_running`, `no_active_timer`, `timer_needs_confirm`, `board_full` — client map เป็นข้อความไทย + fallback ทั่วไป
+**รหัส error**: `unauthenticated`, `not_found` (รวมของผู้ใช้อื่น ไม่แยก), `invalid_input`, `already_completed`, `not_completed`, `insufficient_coins`, `reward_sold_out`, `reward_archived`, `quest_inactive`, `not_due`, `timer_already_running`, `no_active_timer`, `timer_needs_confirm`, `board_full`, `links_full` — client map เป็นข้อความไทย + fallback ทั่วไป
 
 ### 5.1 Task
 
@@ -551,6 +566,8 @@ Helper ทดสอบสองผู้ใช้: `tests.as_user(uuid)` ตั�
 | — | 6 | ไม่มีงานหลังบ้าน (settings อยู่ใน profiles ตั้งแต่ 0001) | — |
 | `0007_board.sql` | 7 | `board_items` + CHECK + trigger จำกัด 200 | CHECK ทุกตัว; RLS สองผู้ใช้ |
 | `0008_goals.sql` | 8 | `goals`, `complete_goal`, `uncomplete_goal`, `check_ledger` v4 | complete/uncomplete/replay; bonus 0 ไม่สร้าง ledger; ลบ goal ที่เสร็จแล้ว ledger คงอยู่; B เรียกกับ goal ของ A → `not_found` |
+| `0009_month_items.sql` | 4 (แก้ภายหลัง) | `get_month` แสดงเฉพาะเควสที่ระบุวัน (signature เดิม) | มีอยู่แล้ว |
+| `0010_app_links.sql` | 9 | `app_links` + CHECK + trigger จำกัด 20 + RLS | CHECK url (`http://`, `javascript:`, ช่องว่าง, ยาวเกิน 300 ถูกปฏิเสธ), icon/color, trigger 20 แถว, RLS สองผู้ใช้, `anon` ทำอะไรไม่ได้ |
 
 Deploy: `supabase db push` หลัง `supabase test db` ผ่านบน local; migration เก็บใน git
 
