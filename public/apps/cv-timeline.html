@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0b15">
+<title>บันทึกชีวิตรายสัปดาห์</title>
+<style>
+:root{
+  color-scheme:dark;
+  --plane:#0e0b15; --surface:#181322; --raised:#251e35; --line:#372d4b; --ink:#ebe6f5; --ink2:#a99fbd;
+  --accent:#b7a3f7; --btn:#7350cf; --btn-hi:#8160dc; --danger:#ff9d9d;
+  --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#d28e05; --c5:#e24d8b; --c6:#0aac23; --c7:#9887ef; --c8:#eb6263;
+}
+*{box-sizing:border-box}
+html{scrollbar-color:var(--line) var(--plane)}
+body{margin:0;background:var(--plane);color:var(--ink);font:16px/1.65 "Sarabun","IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI","Thonburi",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,summary,input[type=radio],input[type=color]{cursor:pointer}
+button,.entry,.pick span{transition:background-color .18s,border-color .18s,color .18s,opacity .18s}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.muted{color:var(--ink2)} .small{font-size:14px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* โครงหน้า */
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);max-width:1320px;margin:0 auto}
+.side{position:sticky;top:0;height:100dvh;overflow-y:auto;padding:32px 20px 24px;display:flex;flex-direction:column;gap:24px}
+.side h1{font-size:22px;line-height:1.4;font-weight:700;overflow-wrap:anywhere}
+main{padding:32px 32px 96px;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 14px;min-height:44px}
+.btn:hover{background:var(--raised);border-color:var(--accent)}
+.btn.main{background:var(--btn);color:#fff;border-color:var(--btn);font-weight:600}
+.btn.main:hover{background:var(--btn-hi);border-color:var(--btn-hi)}
+.btn.danger{color:var(--danger)}
+.btn.plain{background:none;border-color:transparent;padding:7px 10px}
+.btn.plain:hover{background:var(--raised)}
+.btn:disabled{opacity:.35;cursor:default}
+.add kbd{font:inherit;font-size:13px;opacity:.8;border:1px solid rgb(255 255 255/.4);border-radius:5px;padding:0 6px;line-height:1.5}
+.tabs{display:grid;gap:2px}
+.tabs button{display:flex;align-items:center;gap:12px;border:0;background:none;border-radius:10px;padding:9px 12px;min-height:44px;color:var(--ink2);text-align:left}
+.tabs button:hover{color:var(--ink);background:var(--surface)}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--raised);font-weight:600}
+.tabs button[aria-selected=true] .ic{color:var(--accent)}
+.areas h2{font-size:14px;font-weight:400;color:var(--ink2);padding:0 12px 4px;display:flex;justify-content:space-between;align-items:center;min-height:32px}
+.areas h2 button{border:0;background:none;color:var(--accent);padding:4px;border-radius:6px}
+.chips{display:grid;gap:2px}
+.chip{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:none;border-radius:10px;padding:6px 11px;min-height:40px;text-align:left;font-size:15px}
+.chip .ic{color:var(--a);width:18px;height:18px}
+.chip .n{margin-left:auto;color:var(--ink2);font-size:14px;font-variant-numeric:tabular-nums}
+.chip:hover{background:var(--surface)}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--a) 20%,var(--surface));border-color:color-mix(in srgb,var(--a) 60%,var(--surface))}
+.chips.some .chip[aria-pressed=false]{color:var(--ink2)}
+.panel.in{animation:fade .22s ease-out}
+@keyframes fade{from{opacity:0}}
+
+input:not([type=color]):not([type=radio]),select,textarea{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;width:100%;min-width:0;min-height:44px}
+input:hover,select:hover,textarea:hover{border-color:var(--ink2)}
+::placeholder{color:var(--ink2);opacity:1}
+
+/* แถบ 52 สัปดาห์ */
+.strip{background:var(--surface);border-radius:18px;padding:18px 22px 20px;margin-bottom:28px}
+.strip-top{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}
+.weeks{display:grid;grid-template-columns:repeat(52,1fr);height:132px;touch-action:pan-y}
+.weeks button{border:0;background:none;padding:0 1px;min-width:0;position:relative;display:flex;align-items:flex-end;border-radius:4px}
+.weeks .st{display:flex;flex-direction:column-reverse;gap:2px;width:100%;transform:scaleY(var(--k,1));transform-origin:bottom;transition:transform .16s ease-out}
+.weeks i{display:block;height:min(11px,calc(90px / var(--n) - 2px));background:var(--a);border-radius:2px}
+.weeks .none i{height:8px;background:var(--line)}
+.weeks button.sel{background:var(--raised)}
+.weeks button.now::after{content:"";position:absolute;left:1px;right:1px;bottom:-7px;height:3px;border-radius:2px;background:var(--accent)}
+.strip-ends{display:flex;justify-content:space-between;padding-top:12px}
+.peek{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center;height:60px;overflow:hidden;align-content:center;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.peek b{font-weight:600;min-width:170px}
+.peek span{display:inline-flex;align-items:center;gap:7px;max-width:210px;min-width:0}
+.peek em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:3px;background:var(--a);flex:none}
+
+/* ไทม์ไลน์ */
+.filters{display:grid;grid-template-columns:1fr 190px;gap:10px;margin-bottom:28px}
+.week{display:grid;grid-template-columns:72px minmax(0,1fr);gap:0 22px;padding-bottom:34px;scroll-margin-top:20px}
+.num{position:sticky;top:20px;align-self:start;text-align:center;background:var(--surface);border-radius:14px;padding:8px 4px 9px;font-size:28px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
+.num small{display:block;font-size:13px;line-height:1.5;font-weight:400;color:var(--ink2)}
+.week.now .num{background:var(--btn)} .week.now .num small{color:#fff}
+.body>header{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;margin-bottom:8px}
+.body h2{font-size:18px;font-weight:600}
+.week.flash .num{outline:2px solid var(--accent);outline-offset:3px}
+.entries{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
+.entry{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:start;align-content:start;width:100%;text-align:left;border:1px solid transparent;background:var(--surface);border-radius:14px;padding:14px}
+.entry:hover{background:var(--raised);border-color:color-mix(in srgb,var(--a) 60%,var(--surface))}
+.entry.fresh{animation:fresh 1.6s ease-out}
+@keyframes fresh{from{background:color-mix(in srgb,var(--a) 45%,var(--surface))}}
+.tile{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;color:var(--a);background:color-mix(in srgb,var(--a) 18%,var(--surface));font-size:18px;line-height:1}
+.entry .in{overflow-wrap:anywhere;min-width:0}
+.entry b,.entry .area{display:block}
+.entry b{font-weight:600}
+.entry .area{font-size:14px;color:var(--ink2);line-height:1.4}
+.entry .note{white-space:pre-wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;color:var(--ink2);font-size:15px}
+.entry .vals{display:flex;gap:2px 16px;flex-wrap:wrap;margin-top:4px;font-size:15px}
+.hole{border:1px dashed var(--line);background:none;border-radius:14px;width:100%;padding:14px;min-height:52px;color:var(--ink2);text-align:left}
+.hole:hover{border-color:var(--accent);color:var(--ink)}
+.gap{color:var(--ink2);font-size:14px;margin-left:94px;padding-bottom:34px}
+.empty{padding:24px 0;color:var(--ink2)}
+
+/* แดชบอร์ด */
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.seg{display:flex;background:var(--surface);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;border-radius:9px;padding:5px 14px;min-height:40px;color:var(--ink2)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--raised);color:var(--ink);font-weight:600}
+.box{background:var(--surface);border-radius:18px;padding:20px 22px;margin-bottom:16px}
+.box h2{font-size:19px;font-weight:600}
+.todo{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.todo .btn{background:none} .todo .ic{color:var(--a);width:18px;height:18px}
+.scroll{overflow-x:auto;padding-bottom:10px;margin-top:12px;scrollbar-width:thin}
+.hgrid{display:grid;gap:3px;align-items:center;min-width:min-content}
+.hgrid .lab{align-self:stretch;line-height:26px;box-shadow:0 0 0 2px var(--surface);position:sticky;left:0;background:var(--surface);padding-right:12px;font-size:14px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;z-index:1}
+.hgrid button{border:0;padding:0;height:26px;border-radius:6px;background:var(--raised)}
+.hgrid .l1{background:color-mix(in srgb,var(--a) 48%,var(--surface))}
+.hgrid .l2{background:color-mix(in srgb,var(--a) 74%,var(--surface))}
+.hgrid .l3{background:var(--a)}
+.hov .hgrid button:not(.on){opacity:.4}
+.key{display:flex;gap:4px 16px;flex-wrap:wrap;margin-top:12px}
+.key span{display:inline-flex;gap:7px;align-items:center}
+.key i{width:14px;height:14px;border-radius:4px;background:var(--ink2)}
+.cards{columns:2 380px;column-gap:16px}
+.card{break-inside:avoid}
+.card header{display:flex;gap:12px;align-items:center}
+.card header>div{min-width:0;overflow-wrap:anywhere}
+.card header .btn{margin-left:auto;padding:0;width:44px;flex:none}
+.card .facts{font-size:14px;color:var(--ink2)}
+.goal{margin-top:12px}
+.metric{margin-top:18px}
+.metric .lbl{color:var(--ink2);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric .v{font-size:27px;font-weight:700;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric .v small{font-size:15px;font-weight:400;color:var(--ink2)}
+.plot{height:116px;margin-top:6px;touch-action:pan-y;cursor:crosshair}
+.plot svg{display:block;width:100%;height:100%}
+.plot text{font-size:12px;fill:var(--ink2)}
+.plot .b{transition:opacity .12s}
+.hov .plot .b:not(.on){opacity:.35}
+.panel.in .plot .b{animation:grow .45s cubic-bezier(.2,.8,.2,1);transform-box:fill-box;transform-origin:bottom}
+@keyframes grow{from{transform:scaleY(0)}}
+.last{display:block;width:100%;text-align:left;border:0;background:var(--raised);border-radius:12px;padding:10px 14px;margin-top:16px;overflow-wrap:anywhere}
+.last:hover{background:var(--line)}
+details{margin-top:6px;font-size:14px}
+summary{color:var(--ink2);padding:8px 0}
+summary:hover{color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px;border-bottom:1px solid var(--line);font-weight:400}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--ink2)}
+
+/* ตั้งค่า */
+.sec{margin-bottom:40px;max-width:820px}
+.sec h2{font-size:20px;font-weight:600;margin-bottom:4px}
+.arow{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:14px;padding:10px 14px;margin-bottom:6px;flex-wrap:wrap}
+.arow .nm{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+.arow.off .nm,.arow.off .tile{opacity:.5}
+.acts{display:flex;gap:2px;flex-wrap:wrap}
+.list{margin:12px 0}
+.form{display:grid;gap:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label.f{display:block;font-size:15px}
+label.f>span{display:block;margin-bottom:4px;color:var(--ink2)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{padding:0;font-size:15px;margin-bottom:6px;color:var(--ink2)}
+.sw,.pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw label,.pick label{position:relative;display:block}
+.sw input[type=radio],.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+.sw span{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--a);border:4px solid var(--surface)}
+.sw.icons span{background:var(--raised);border-width:0;color:var(--ink2)}
+.sw.icons input:hover+span{color:var(--ink)}
+.sw input:checked+span{box-shadow:0 0 0 2px var(--accent);color:var(--ink)}
+.pick span{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-height:42px;font-size:15px}
+.pick .ic{width:18px;height:18px;color:var(--a)}
+.pick input:hover+span{border-color:var(--ink2)}
+.pick input:checked+span{background:color-mix(in srgb,var(--a) 22%,var(--surface));border-color:var(--a)}
+.sw input:focus-visible+span,.pick input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.sw input[type=color]{width:52px;height:40px;padding:3px;border:1px solid var(--line);border-radius:10px;background:none}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+
+/* แผงแก้ไข */
+dialog{border:0;padding:0;background:var(--surface);color:var(--ink);margin:0 0 0 auto;width:min(480px,100vw);height:100dvh;max-height:100dvh;max-width:100vw;border-radius:22px 0 0 22px}
+dialog[open]{animation:slide .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{transform:translateX(60px);opacity:0}}
+dialog.small{margin:auto;height:fit-content;border-radius:20px;width:min(480px,calc(100vw - 28px))}
+dialog.small[open]{animation:fade .18s}
+dialog::backdrop{background:rgb(6 4 10/.6)}
+dialog form{padding:26px 26px 0;min-height:100%;display:flex;flex-direction:column}
+dialog.small form{min-height:0}
+dialog h2{font-size:22px;font-weight:600;margin-bottom:18px;overflow-wrap:anywhere}
+.foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:0;background:var(--surface);padding:16px 0 calc(20px + env(safe-area-inset-bottom));margin-top:auto}
+.foot .left{margin-right:auto}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#181322;border-radius:12px;padding:10px 18px;display:flex;gap:14px;align-items:center;z-index:30;width:max-content;max-width:calc(100vw - 24px);animation:fade .18s}
+#toast button{background:none;border:0;color:#4f2fa8;font-weight:600;white-space:nowrap;padding:6px}
+
+@media (hover:none){.add kbd{display:none}}
+@media (max-width:860px){
+  .app{display:block}
+  .side{position:static;height:auto;overflow:visible;padding:22px 16px 14px;gap:16px}
+  main{padding:0 16px 170px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .tabs button{flex-direction:column;gap:2px;font-size:13px;padding:6px;justify-content:center}
+  .add{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:20;min-height:52px;padding:0 20px;border-radius:16px}
+  .areas h2{padding:0}
+  .chips{display:flex;overflow-x:auto;gap:8px;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
+  .chip{flex:none;border-color:var(--line);min-height:44px;white-space:nowrap}
+  .strip{padding:12px 14px 14px}
+  .weeks{height:112px}
+  .peek{height:166px;align-content:flex-start}
+  .peek span{width:100%;max-width:none}
+  .peek b{width:100%}
+  .filters{grid-template-columns:1fr 130px}
+  .week{grid-template-columns:54px minmax(0,1fr);gap:0 14px}
+  .num{font-size:22px;border-radius:12px}
+  .num small{font-size:12px}
+  .body h2{font-size:17px}
+  .gap{margin-left:68px}
+  .box{padding:16px}
+  .hgrid .lab{max-width:112px}
+  .seg{width:100%}
+  .seg button{flex:1;padding:5px 2px}
+  #toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+  dialog:not(.small){width:100vw;height:auto;max-height:94dvh;margin:auto 0 0;border-radius:22px 22px 0 0}
+  @keyframes slide{from{transform:translateY(60px);opacity:0}}
+  dialog form{padding:22px 18px 0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,dialog[open]{animation:none!important;transition:none!important}}
+@media print{.side .btn,.tabs,.areas,.filters,#toast,.hole{display:none!important}.app{display:block}.side{position:static;height:auto}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <header><h1 id="pname"></h1><p id="ptag" class="muted"></p></header>
+    <button class="btn main add" data-act="new-entry" aria-keyshortcuts="N"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>เพิ่มบันทึก <kbd>N</kbd></button>
+    <div class="tabs" role="tablist" aria-label="หน้า">
+      <button role="tab" id="t-timeline" data-act="tab" data-v="timeline" aria-controls="p-timeline"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M11 7h9M11 12h6M11 17h9M4 7h4M4 12h4M4 17h4"/></svg>ไทม์ไลน์</button>
+      <button role="tab" id="t-dashboard" data-act="tab" data-v="dashboard" aria-controls="p-dashboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>แดชบอร์ด</button>
+      <button role="tab" id="t-settings" data-act="tab" data-v="settings" aria-controls="p-settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></svg>ตั้งค่า</button>
+    </div>
+    <section class="areas" id="areas" aria-label="กรองตามด้าน"></section>
+  </aside>
+  <main>
+    <div class="panel" role="tabpanel" id="p-timeline" aria-labelledby="t-timeline">
+      <section class="strip" id="strip" aria-label="ภาพรวม 52 สัปดาห์"></section>
+      <div class="filters">
+        <input id="q" type="search" placeholder="ค้นหาหัวข้อ โน้ต หรือแท็ก" aria-label="ค้นหา" aria-keyshortcuts="/">
+        <select id="month" aria-label="เดือน"></select>
+      </div>
+      <div id="timeline"></div>
+    </div>
+    <div class="panel" role="tabpanel" id="p-dashboard" aria-labelledby="t-dashboard"></div>
+    <div class="panel" role="tabpanel" id="p-settings" aria-labelledby="t-settings"></div>
+  </main>
+</div>
+<dialog id="dlg"></dialog>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const KEY='cv-timeline', SCHEMA=1;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const nf=new Intl.NumberFormat('th-TH',{maximumFractionDigits:2});
+const cf=new Intl.NumberFormat('th-TH',{notation:'compact',maximumFractionDigits:1});
+const AGG={sum:'รวมทุกสัปดาห์',last:'ใช้ค่าล่าสุด',avg:'หาค่าเฉลี่ย'};
+
+/* ---------- วันที่ ---------- */
+const iso=d=>`${String(d.getFullYear()).padStart(4,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+function getWeekStart(date){
+  const d=typeof date==='string'?parse(date):new Date(date);
+  d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);
+  return iso(d);
+}
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const addWeeks=(s,n)=>addDays(s,n*7);
+const weekDiff=(a,b)=>Math.round((parse(b)-parse(a))/6048e5);
+function isoWeek(ws){const y=parse(addDays(ws,3)).getFullYear();return{y,w:1+weekDiff(getWeekStart(new Date(y,0,4)),ws)}}
+const weekCode=ws=>{const{y,w}=isoWeek(ws);return`${y}-W${String(w).padStart(2,'0')}`};
+const rf=new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'short',year:'numeric'});
+const sf=new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'short'});
+const mf=new Intl.DateTimeFormat('th-TH',{month:'long',year:'numeric'});
+const range=ws=>rf.formatRange(parse(ws),parse(addDays(ws,6)));
+const short=ws=>sf.format(parse(ws));
+const thisWeek=()=>getWeekStart(new Date());
+const validDate=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&iso(parse(s))===s;
+
+/* ---------- ข้อมูล ---------- */
+function defaults(){
+  const a=(id,name,icon,color,metrics=[])=>({id,name,icon,color,goal:'',hidden:false,
+    metrics:metrics.map(([i,label,unit,agg])=>({id:i,label,unit,agg}))});
+  return{schemaVersion:SCHEMA,profile:{name:'',tagline:''},start:thisWeek(),entries:[],areas:[
+    a('daily','ชีวิตประจำวัน','home','c1',[['mood','ความพอใจในสัปดาห์','เต็ม 10','avg']]),
+    a('invest','การลงทุน','trend','c2',[['port','มูลค่าพอร์ต','บาท','last']]),
+    a('study','วิชาการ','book','c3',[['study-h','เวลาเรียน','ชม.','sum']]),
+    a('health','สุขภาพและการออกกำลังกาย','activity','c4',[['move','ออกกำลังกาย','นาที','sum']]),
+    a('money','การเงิน','wallet','c5',[['in','รายรับ','บาท','sum'],['out','รายจ่าย','บาท','sum']]),
+    a('work','งานและอาชีพ','briefcase','c6',[['work-h','เวลาทำงาน','ชม.','sum']]),
+    a('social','ความสัมพันธ์และสังคม','users','c7')]};
+}
+const str=(v,n)=>(typeof v==='string'||typeof v==='number')?String(v).slice(0,n):'';
+/* ตรวจและปรับข้อมูลที่อ่านเข้ามา ไม่ว่าจะจาก localStorage หรือไฟล์ */
+function normalize(x){
+  if(!x||typeof x!=='object'||!Array.isArray(x.areas)||!Array.isArray(x.entries))throw Error('ไฟล์นี้ไม่ใช่ข้อมูลที่ส่งออกจากหน้านี้');
+  if(x.schemaVersion>SCHEMA)throw Error('ไฟล์นี้มาจากเวอร์ชันที่ใหม่กว่า');
+  const uniq=()=>{const seen=new Set();return id=>{id=str(id,80)||uid();if(seen.has(id))id=uid();seen.add(id);return id}};
+  const areaId=uniq(),entryId=uniq();
+  const areas=x.areas.filter(a=>a&&typeof a==='object').map(a=>({
+    id:areaId(a.id),name:str(a.name,80)||'ไม่มีชื่อ',icon:str(a.icon,16),
+    color:/^(c[1-8]|#[0-9a-f]{6})$/i.test(a.color)?a.color:'c1',goal:str(a.goal,300),hidden:!!a.hidden,
+    metrics:(Array.isArray(a.metrics)?a.metrics:[]).filter(m=>m&&m.id&&m.label).map(m=>({
+      id:str(m.id,80),label:str(m.label,80),unit:str(m.unit,30),agg:Object.hasOwn(AGG,m.agg)?m.agg:'sum'}))}));
+  const ids=new Set(areas.map(a=>a.id));
+  const entries=x.entries.filter(e=>e&&ids.has(String(e.areaId))&&validDate(e.weekStart)).map(e=>({
+    id:entryId(e.id),weekStart:getWeekStart(e.weekStart),areaId:String(e.areaId),
+    title:str(e.title,200)||'ไม่มีหัวข้อ',note:str(e.note,20000),
+    values:Object.fromEntries(Object.entries(e.values||{}).filter(([,v])=>Number.isFinite(v))),
+    tags:(Array.isArray(e.tags)?e.tags:[]).map(t=>str(t,40)).filter(Boolean),updatedAt:Number(e.updatedAt)||0}));
+  return{schemaVersion:SCHEMA,profile:{name:str(x.profile?.name,100),tagline:str(x.profile?.tagline,200)},
+    start:validDate(x.start)?getWeekStart(x.start):thisWeek(),areas,entries};
+}
+function loadState(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY);if(raw)return normalize(JSON.parse(raw))}
+  catch(e){
+    try{if(raw)localStorage.setItem(KEY+'-damaged',raw)}catch{}
+    setTimeout(()=>toast('อ่านข้อมูลเดิมไม่ได้ จึงเริ่มใหม่ ถ้ามีไฟล์สำรอง นำเข้าได้ในหน้าตั้งค่า'));
+  }
+  return defaults();
+}
+function saveState(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));return true}
+  catch{toast('บันทึกลงเบราว์เซอร์ไม่ได้ ส่งออกไฟล์สำรองก่อนปิดหน้านี้');return false}
+}
+let S=loadState();
+const ui={tab:'timeline',areas:new Set(),month:'',q:'',span:'12',page:null,peek:null,fresh:null};
+/* เปลี่ยนข้อมูล บันทึก วาดใหม่ และเสนอให้เลิกทำได้ */
+function commit(fn,msg,undoable){
+  const before=JSON.stringify(S);
+  fn();const ok=saveState();render();
+  if(ok&&msg)toast(msg,undoable?()=>{S=JSON.parse(before);saveState();render()}:null);
+}
+const areaOf=id=>S.areas.find(a=>a.id===id);
+const shown=()=>S.areas.filter(a=>!a.hidden);
+const sty=a=>`style="--a:${a.color[0]==='#'?a.color:`var(--${a.color})`}"`;
+const visEntries=()=>{const v=new Set(shown().map(a=>a.id));return S.entries.filter(e=>v.has(e.areaId))};
+const firstWeek=()=>S.entries.reduce((m,e)=>e.weekStart<m?e.weekStart:m,S.start<thisWeek()?S.start:thisWeek());
+const lastWeek=()=>S.entries.reduce((m,e)=>e.weekStart>m?e.weekStart:m,thisWeek());
+const order=(a,b)=>b.weekStart.localeCompare(a.weekStart)||b.updatedAt-a.updatedAt;
+
+/* ---------- ไอคอน ---------- */
+const ICONS={
+  home:'M3 10.500 12 3l9 7.500V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
+  trend:'M3 17l6-6 4 4 8-8M15 7h6v6',
+  book:'M12 7v14M12 7c-2-2-5-3-9-3v14c4 0 7 1 9 3 2-2 5-3 9-3V4c-4 0-7 1-9 3z',
+  activity:'M3 12h4l3-8 4 16 3-8h4',
+  wallet:'M17 6V3H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H5M21 11h-5a2 2 0 0 0 0 4h5z',
+  briefcase:'M4 7h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 13h18',
+  users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a7 6 0 0 1 14 0v1M16 3.500a4 4 0 0 1 0 7M19 15a6 6 0 0 1 3 5v1',
+  target:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  heart:'M12 21C5 15.500 3 12.500 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 3.500-2 6.500-9 12z',
+  star:'M12 3l2.800 5.700 6.200.9-4.500 4.400 1.100 6.200L12 17.300l-5.600 2.900 1.100-6.200L3 9.600l6.200-.9z',
+  code:'M8 7l-5 5 5 5M16 7l5 5-5 5',
+  globe:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',
+  music:'M9 18V5l12-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  camera:'M4 7h4l2-3h4l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  cup:'M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h1a3 3 0 0 1 0 6h-1M8 2v3M12 2v3',
+  leaf:'M5 20C4 10 9 4 20 4c0 11-6 16-13 14M5 20c1-5 4-8 9-10'};
+const ICON_NAMES={home:'บ้าน',trend:'กราฟ',book:'หนังสือ',activity:'ชีพจร',wallet:'กระเป๋าเงิน',briefcase:'กระเป๋างาน',users:'ผู้คน',target:'เป้า',heart:'หัวใจ',star:'ดาว',code:'โค้ด',globe:'โลก',music:'ดนตรี',camera:'กล้อง',cup:'ถ้วย',leaf:'ใบไม้'};
+/* ข้อมูลรุ่นแรกเก็บไอคอนเป็นอีโมจิ */
+const OLD_ICONS={'🏠':'home','📈':'trend','📚':'book','🏃':'activity','💰':'wallet','💼':'briefcase','👥':'users','':'target'};
+const iconKey=v=>OLD_ICONS[v]||v;
+const icon=v=>{const k=iconKey(v);return Object.hasOwn(ICONS,k)?`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`:`<span aria-hidden="true">${esc(k)}</span>`};
+const tile=a=>`<span class="tile">${icon(a.icon)}</span>`;
+
+/* ---------- วาดหน้าจอ ---------- */
+function render(){
+  const k=document.activeElement?.dataset?.k;
+  $('#pname').textContent=S.profile.name||'บันทึกชีวิตรายสัปดาห์';
+  $('#ptag').textContent=S.profile.tagline;$('#ptag').hidden=!S.profile.tagline;
+  document.title=S.profile.name?S.profile.name+' | บันทึกรายสัปดาห์':'บันทึกชีวิตรายสัปดาห์';
+  for(const t of['timeline','dashboard','settings']){
+    const on=ui.tab===t;
+    $('#p-'+t).hidden=!on;$('#t-'+t).setAttribute('aria-selected',on);$('#t-'+t).tabIndex=on?0:-1;
+  }
+  renderAreas();
+  if(ui.tab==='timeline'){renderStrip();renderMonths();renderTimeline(ui)}
+  if(ui.tab==='dashboard')renderDashboard();
+  if(ui.tab==='settings')renderAreaSettings();
+  if(k&&document.activeElement===document.body)document.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({preventScroll:true});
+}
+/* รายการด้านในแถบข้าง ใช้กรองทั้งไทม์ไลน์และแดชบอร์ด */
+function renderAreas(){
+  for(const id of ui.areas)if(!shown().some(a=>a.id===id))ui.areas.delete(id);
+  const el=$('#areas'),left=el.querySelector('.chips')?.scrollLeft||0;
+  el.hidden=ui.tab==='settings'||!shown().length;
+  el.innerHTML=`<h2>เลือกดูตามด้าน${ui.areas.size?'<button data-act="filter" data-id="" data-k="f-all">ดูทุกด้าน</button>':''}</h2><div class="chips ${ui.areas.size?'some':''}">${
+    shown().map(a=>`<button class="chip" ${sty(a)} data-k="f-${esc(a.id)}" data-act="filter" data-id="${esc(a.id)}" aria-pressed="${ui.areas.has(a.id)}">${icon(a.icon)}${esc(a.name)}<span class="n">${nf.format(S.entries.filter(e=>e.areaId===a.id).length)}</span></button>`).join('')}</div>`;
+  el.querySelector('.chips').scrollLeft=left;
+}
+function renderStrip(){
+  const f=firstWeek(),pages=Math.floor(weekDiff(f,lastWeek())/52)+1,now=thisWeek();
+  if(ui.page===null||ui.page>=pages)ui.page=Math.min(pages-1,Math.floor(weekDiff(f,now)/52));
+  const s=addWeeks(f,ui.page*52),e52=addWeeks(s,51),es=visEntries(),have=new Set(es.map(e=>e.areaId+'|'+e.weekStart));
+  const as=shown().filter(a=>!ui.areas.size||ui.areas.has(a.id));
+  if(!ui.peek||ui.peek<s||ui.peek>e52)ui.peek=now>=s&&now<=e52?now:s;
+  let h='';
+  for(let i=0;i<52;i++){
+    const w=addWeeks(s,i),on=as.filter(a=>have.has(a.id+'|'+w));
+    const t=`${range(w)}: ${on.length?on.map(a=>a.name).join(', '):'ยังไม่มีบันทึก'}`;
+    h+=`<button data-act="jump" data-w="${w}" data-k="s-${w}" aria-label="${esc(t)}" class="${on.length?'':'none'} ${w===now?'now':''}"><span class="st" style="--n:${as.length}">${on.map(a=>`<i ${sty(a)}></i>`).join('')||'<i></i>'}</span></button>`;
+  }
+  const n=new Set(es.map(e=>e.weekStart)).size;
+  $('#strip').innerHTML=`<div class="strip-top"><p>${n?`บันทึกแล้ว ${nf.format(n)} สัปดาห์`:'ยังไม่มีบันทึก เริ่มจากสัปดาห์นี้ได้เลย'}</p>
+    ${pages>1?`<div class="acts"><button class="btn plain" data-act="page" data-v="-1" ${ui.page?'':'disabled'}>ปีก่อน</button><button class="btn plain" data-act="page" data-v="1" ${ui.page<pages-1?'':'disabled'}>ปีถัดไป</button></div>`:''}</div>
+    <div class="weeks">${h}</div><div class="strip-ends small muted"><span>${rf.format(parse(s))}</span><span>${rf.format(parse(addDays(s,363)))}</span></div><div class="peek" id="peek"></div>`;
+  peek(ui.peek);
+  const box=$('#strip .weeks'),btns=[...box.children],rest=ui.peek;
+  const lens=x=>{
+    const b=box.getBoundingClientRect(),p=(x-b.left)/b.width*52;
+    btns.forEach((el,i)=>{const d=Math.abs(i+.5-p);el.firstChild.style.setProperty('--k',d<5?1+.38*Math.cos(d/5*Math.PI/2):1)});
+    peek(btns[Math.max(0,Math.min(51,Math.floor(p)))].dataset.w);
+  };
+  box.onpointermove=ev=>lens(ev.clientX);
+  box.onpointerleave=()=>{btns.forEach(el=>el.firstChild.style.removeProperty('--k'));peek(rest)};
+  box.onfocusin=ev=>{if(ev.target.matches(':focus-visible'))peek(ev.target.dataset.w)};
+  box.onkeydown=ev=>{
+    const i=btns.indexOf(ev.target),j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:51}[ev.key];
+    if(j===undefined)return;ev.preventDefault();btns[j]?.focus();
+  };
+}
+/* แสดงเนื้อหาของสัปดาห์ที่ชี้อยู่ใต้แถบ */
+function peek(w){
+  ui.peek=w;
+  document.querySelectorAll('.weeks button').forEach(b=>{const on=b.dataset.w===w;b.classList.toggle('sel',on);b.tabIndex=on?0:-1});
+  const es=visEntries().filter(e=>e.weekStart===w&&(!ui.areas.size||ui.areas.has(e.areaId)));
+  $('#peek').innerHTML=`<b>${range(w)}</b>${es.slice(0,3).map(e=>`<span ${sty(areaOf(e.areaId))}><i class="dot"></i><em>${esc(e.title)}</em></span>`).join('')}${es.length>3?`<span class="muted">และอีก ${nf.format(es.length-3)}</span>`:''}${es.length?'':`<span class="muted" style="max-width:none">ยังไม่มีบันทึก กดที่แท่งเพื่อเปิดสัปดาห์นี้</span>`}`;
+}
+const monthsOf=ws=>[...new Set([ws.slice(0,7),addDays(ws,6).slice(0,7)])];
+function renderMonths(){
+  const ms=[...new Set(visEntries().flatMap(e=>monthsOf(e.weekStart)))].sort().reverse();
+  if(!ms.includes(ui.month))ui.month='';
+  $('#month').innerHTML='<option value="">ทุกเดือน</option>'+ms.map(m=>`<option value="${m}" ${m===ui.month?'selected':''}>${mf.format(parse(m+'-01'))}</option>`).join('');
+}
+function valuesHtml(e,a){
+  const v=a.metrics.filter(m=>Number.isFinite(e.values[m.id]));
+  return v.length?`<span class="vals">${v.map(m=>`<span><span class="muted">${esc(m.label)}</span> ${nf.format(e.values[m.id])} ${esc(m.unit)}</span>`).join('')}</span>`:'';
+}
+function entryHtml(e){
+  const a=areaOf(e.areaId);
+  return`<button class="entry ${ui.fresh===e.id?'fresh':''}" ${sty(a)} data-k="e-${esc(e.id)}" data-act="edit-entry" data-id="${esc(e.id)}">${tile(a)}<span class="in"><span class="area">${esc(a.name)}</span><b>${esc(e.title)}</b>${e.note?`<span class="note">${esc(e.note)}</span>`:''}${valuesHtml(e,a)}${e.tags.length?`<span class="small muted">${e.tags.map(t=>'#'+esc(t)).join(' ')}</span>`:''}</span></button>`;
+}
+function renderTimeline(f){
+  const q=f.q.trim().toLowerCase(),active=!!(q||f.month||f.areas.size),now=thisWeek();
+  const es=visEntries().filter(e=>(!f.areas.size||f.areas.has(e.areaId))
+    &&(!f.month||monthsOf(e.weekStart).includes(f.month))
+    &&(!q||[e.title,e.note,...e.tags].join('\n').toLowerCase().includes(q)));
+  const by=new Map();
+  for(const e of es){if(!by.has(e.weekStart))by.set(e.weekStart,[]);by.get(e.weekStart).push(e)}
+  const rank=new Map(S.areas.map((a,i)=>[a.id,i]));
+  let h='',gap=[];
+  const weekHtml=w=>{
+    const list=(by.get(w)||[]).sort((a,b)=>rank.get(a.areaId)-rank.get(b.areaId)||a.updatedAt-b.updatedAt);
+    return`<section class="week ${w===now?'now':''}" id="w-${w}"><div class="num" title="${weekCode(w)}"><small>สัปดาห์</small>${isoWeek(w).w}</div><div class="body">
+    <header><h2>${range(w)}${w===now?' <span class="muted" style="font-weight:400">สัปดาห์นี้</span>':''}</h2>${list.length?`<button class="btn plain" data-act="new-entry" data-w="${w}" aria-label="เพิ่มบันทึกสัปดาห์ ${range(w)}">เพิ่ม</button>`:''}</header>
+    ${list.length?`<div class="entries">${list.map(entryHtml).join('')}</div>`:`<button class="hole" data-act="new-entry" data-w="${w}">${w===now?'สัปดาห์นี้ทำอะไรไปบ้าง กดเพื่อเริ่มบันทึก':'ยังไม่มีบันทึก กดเพื่อเพิ่ม'}</button>`}</div></section>`;
+  };
+  const flush=()=>{
+    if(gap.length>2)h+=`<p class="gap">ไม่มีบันทึก ${nf.format(gap.length)} สัปดาห์ (${short(gap.at(-1))} ถึง ${rf.format(parse(addDays(gap[0],6)))})</p>`;
+    else h+=gap.map(weekHtml).join('');
+    gap=[];
+  };
+  if(active)for(const w of[...by.keys()].sort().reverse())h+=weekHtml(w);
+  else{
+    const end=firstWeek();
+    for(let w=lastWeek();w>=end;w=addWeeks(w,-1)){if(by.has(w)||w===now){flush();h+=weekHtml(w)}else gap.push(w)}
+    flush();
+  }
+  $('#timeline').innerHTML=h||`<p class="empty">ไม่พบบันทึกที่ตรงกับตัวกรอง <button class="btn" data-act="clear">ล้างตัวกรอง</button></p>`;
+}
+
+/* ---------- แดชบอร์ด ---------- */
+function spanWeeks(){
+  const end=lastWeek(),n=ui.span==='all'?weekDiff(firstWeek(),end)+1:+ui.span;
+  return Array.from({length:n},(_,i)=>addWeeks(end,i-n+1));
+}
+/* vals เรียงจากใหม่ไปเก่า */
+function reduce(vals,agg){
+  if(!vals.length)return null;
+  const s=vals.reduce((a,b)=>a+b,0);
+  return agg==='last'?vals[0]:agg==='avg'?s/vals.length:s;
+}
+function summarizeArea(id,weeks=spanWeeks()){
+  const a=areaOf(id),all=S.entries.filter(e=>e.areaId===id).sort(order),es=all.filter(e=>e.weekStart>=weeks[0]);
+  const have=new Set(all.map(e=>e.weekStart));
+  let w=thisWeek(),streak=0;
+  if(!have.has(w))w=addWeeks(w,-1);
+  while(have.has(w)){streak++;w=addWeeks(w,-1)}
+  return{count:es.length,weeks:new Set(es.map(e=>e.weekStart)).size,streak,last:all[0],metrics:a.metrics.map(m=>{
+    const v=es.filter(e=>Number.isFinite(e.values[m.id])),pick=l=>reduce(l.map(e=>e.values[m.id]),m.agg);
+    return{m,total:pick(v),series:weeks.map(w=>pick(v.filter(e=>e.weekStart===w)))};
+  })};
+}
+let plots=[],span=[];
+const AGG_LABEL={sum:'รวม',last:'ล่าสุด',avg:'เฉลี่ย'};
+function renderDashboard(){
+  const weeks=span=spanWeeks(),all=shown(),as=all.filter(a=>!ui.areas.size||ui.areas.has(a.id)),now=thisWeek();plots=[];
+  if(!all.length){$('#p-dashboard').innerHTML='<p class="empty">ไม่มีด้านที่แสดงอยู่ เพิ่มหรือเปิดแสดงได้ในหน้าตั้งค่า</p>';return}
+  const cnt=new Map();
+  for(const e of S.entries){const k=e.areaId+'|'+e.weekStart;cnt.set(k,(cnt.get(k)||0)+1)}
+  const todo=all.filter(a=>!cnt.has(a.id+'|'+now));
+  const cell=(a,w,i)=>{
+    const n=cnt.get(a.id+'|'+w)||0,t=`${a.name} ${range(w)}: ${n?n+' บันทึก':'ไม่มีบันทึก'}`;
+    return`<button ${sty(a)} class="l${Math.min(n,3)}" ${n?'':'tabindex="-1"'} data-i="${i}" data-act="cell" data-id="${esc(a.id)}" data-w="${w}" data-n="${n}" title="${esc(t)}" aria-label="${esc(t)}"></button>`;
+  };
+  let h=`<section class="box"><h2>สัปดาห์นี้บันทึกแล้ว ${nf.format(all.length-todo.length)} จาก ${nf.format(all.length)} ด้าน</h2>
+    ${todo.length?`<div class="todo">${todo.map(a=>`<button class="btn" ${sty(a)} data-act="new-entry" data-id="${esc(a.id)}" aria-label="เพิ่มบันทึก ${esc(a.name)}">${icon(a.icon)}${esc(a.name)}</button>`).join('')}</div>`:'<p class="muted">ครบทุกด้านแล้ว</p>'}</section>
+    <div class="row"><p class="muted" id="when"></p><div class="seg" role="group" aria-label="ช่วงเวลา">${[['12','12 สัปดาห์'],['26','26 สัปดาห์'],['52','52 สัปดาห์'],['all','ทั้งหมด']].map(([v,t])=>`<button data-act="span" data-k="span-${v}" data-v="${v}" aria-pressed="${v===ui.span}">${t}</button>`).join('')}</div></div>
+    <section class="box"><h2>ความสม่ำเสมอ</h2><div class="scroll"><div class="hgrid" style="grid-template-columns:max-content repeat(${weeks.length},minmax(14px,1fr))">`+
+    as.map(a=>`<span class="lab" title="${esc(a.name)}">${esc(a.name)}</span>`+weeks.map((w,i)=>cell(a,w,i)).join('')).join('')+
+    `</div></div><p class="key small muted"><span><i style="opacity:.48"></i>1 บันทึก</span><span><i style="opacity:.74"></i>2 บันทึก</span><span><i></i>3 ขึ้นไป</span></p></section><div class="cards">`;
+  for(const a of as){
+    const s=summarizeArea(a.id,weeks),data=s.metrics.filter(x=>x.total!==null);
+    h+=`<article class="box card" ${sty(a)}><header>${tile(a)}<div><h2>${esc(a.name)}</h2><p class="facts">${s.count?`${nf.format(s.count)} บันทึกใน ${nf.format(s.weeks)} สัปดาห์`:'ไม่มีบันทึกในช่วงนี้'}${s.streak>1?`, ต่อเนื่อง ${nf.format(s.streak)} สัปดาห์`:''}</p></div>
+      <button class="btn plain" data-act="new-entry" data-id="${esc(a.id)}" title="เพิ่มบันทึก" aria-label="เพิ่มบันทึก ${esc(a.name)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></header>
+      ${a.goal?`<p class="goal"><span class="muted">เป้าหมาย</span> ${esc(a.goal)}</p>`:''}`;
+    for(const x of data){plots.push(x);h+=`<div class="metric" data-p="${plots.length-1}"><p class="lbl"></p><p class="v"></p><div class="plot"></div></div>`}
+    if(data.length)h+=`<details><summary>ดูเป็นตาราง</summary><table><thead><tr><th>สัปดาห์</th>${data.map(x=>`<th>${esc(x.m.label)}</th>`).join('')}</tr></thead><tbody>${weeks.map((w,i)=>data.some(x=>x.series[i]!==null)?`<tr><td>${range(w)}</td>${data.map(x=>`<td>${x.series[i]===null?'':nf.format(x.series[i])}</td>`).join('')}</tr>`:'').reverse().join('')}</tbody></table></details>`;
+    if(s.last)h+=`<button class="last" data-act="edit-entry" data-id="${esc(s.last.id)}"><span class="small muted">ล่าสุด ${range(s.last.weekStart)}</span><br>${esc(s.last.title)}</button>`;
+    h+='</article>';
+  }
+  const root=$('#p-dashboard');
+  root.innerHTML=h+'</div>';
+  const sc=root.querySelector('.scroll'),g=root.querySelector('.hgrid');
+  sc.scrollLeft=sc.scrollWidth;
+  const at=ev=>{const i=ev.target.dataset.i;if(i!==undefined)setWeek(+i)};
+  g.onpointerover=at;g.onfocusin=at;g.onpointerleave=g.onfocusout=()=>setWeek(null);
+  drawPlots();setWeek(null);
+}
+/* ชี้สัปดาห์ใดในกราฟหรือตารางสี ทุกกราฟจะแสดงค่าของสัปดาห์นั้นพร้อมกัน */
+function setWeek(i){
+  const root=$('#p-dashboard');
+  root.classList.toggle('hov',i!==null);
+  root.querySelectorAll('[data-i]').forEach(c=>c.classList.toggle('on',+c.dataset.i===i));
+  $('#when').textContent=i===null?`${rf.format(parse(span[0]))} ถึง ${rf.format(parse(addDays(span.at(-1),6)))}`:`สัปดาห์ ${range(span[i])}`;
+  root.querySelectorAll('.metric').forEach(el=>{
+    const p=plots[el.dataset.p],v=i===null?p.total:p.series[i],c=el.querySelector('.cross');
+    el.querySelector('.lbl').textContent=p.m.label+(i===null?AGG_LABEL[p.m.agg]:' '+range(span[i]));
+    el.querySelector('.v').innerHTML=v===null?'<small>ไม่มีข้อมูล</small>':`${nf.format(v)} <small>${esc(p.m.unit)}</small>`;
+    if(c){c.setAttribute('visibility',i===null?'hidden':'visible');if(i!==null){const x=p.x(i);c.setAttribute('x1',x);c.setAttribute('x2',x)}}
+  });
+}
+function drawPlots(){
+  document.querySelectorAll('.metric').forEach(box=>{
+    const el=box.querySelector('.plot'),p=plots[box.dataset.p],W=el.clientWidth,H=116;if(!W)return;
+    const bars=p.m.agg==='sum',v=p.series.filter(x=>x!==null);
+    let lo=Math.min(...v),hi=Math.max(...v);
+    if(bars){lo=Math.min(0,lo);hi=Math.max(0,hi)}
+    if(lo===hi){if(bars)hi=1;else{const d=Math.abs(lo)*.1||1;lo-=d;hi+=d}}
+    const L=50,R=8,T=10,B=24,n=span.length,step=(W-L-R)/n,x=i=>L+step*(i+.5),y=z=>T+(hi-z)/(hi-lo)*(H-T-B);
+    p.x=x;
+    let g=[lo,hi].map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${cf.format(t)}</text>`).join('');
+    g+=`<line class="cross" y1="${T}" y2="${H-B}" stroke="var(--accent)" visibility="hidden"/>`;
+    if(bars){
+      const w=Math.max(1,Math.min(22,step-2));
+      g+=p.series.map((z,i)=>{
+        if(!z)return'';
+        const h=Math.max(1,Math.abs(y(z)-y(0))),r=Math.min(4,w/2,h),s=z>0?-1:1;
+        return`<path class="b" data-i="${i}" fill="var(--a)" d="M${x(i)-w/2} ${y(0)}v${s*(h-r)}q0 ${s*r} ${r} ${s*r}h${w-2*r}q${r} 0 ${r} ${-s*r}v${-s*(h-r)}z"/>`;
+      }).join('');
+    }else{
+      const pts=p.series.map((z,i)=>z===null?null:[x(i),y(z)]).filter(Boolean);
+      g+=`<polyline fill="none" stroke="var(--a)" stroke-width="2" stroke-linejoin="round" points="${pts.map(q=>q.join()).join(' ')}"/>`;
+      if(pts.length<=26)g+=pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="var(--a)" stroke="var(--surface)" stroke-width="2"/>`).join('');
+    }
+    g+=`<text x="${L}" y="${H-5}">${short(span[0])}</text>${n>1?`<text x="${W-R}" y="${H-5}" text-anchor="end">${short(span.at(-1))}</text>`:''}`;
+    el.innerHTML=`<svg role="img" aria-label="กราฟ${esc(p.m.label)}รายสัปดาห์ ดูตัวเลขได้ในตารางด้านล่าง">${g}</svg>`;
+    el.onpointermove=el.onpointerdown=ev=>setWeek(Math.max(0,Math.min(n-1,Math.floor((ev.clientX-el.getBoundingClientRect().left-L)/step))));
+    el.onpointerleave=()=>setWeek(null);
+  });
+}
+
+/* ---------- ตั้งค่า ---------- */
+function renderAreaSettings(){
+  const row=(a,i)=>{
+    const n=S.entries.filter(e=>e.areaId===a.id).length,id=esc(a.id),nm=esc(a.name);
+    return`<div class="arow ${a.hidden?'off':''}" ${sty(a)}>${tile(a)}<div class="nm">${nm}<div class="small muted">${a.hidden?'ซ่อนอยู่, ':''}${nf.format(n)} บันทึก</div></div><div class="acts small">
+    <button class="btn plain" data-k="u-${id}" data-act="move" data-v="-1" data-id="${id}" aria-label="เลื่อน ${nm} ขึ้น" ${i?'':'disabled'}>ขึ้น</button>
+    <button class="btn plain" data-k="d-${id}" data-act="move" data-v="1" data-id="${id}" aria-label="เลื่อน ${nm} ลง" ${i<S.areas.length-1?'':'disabled'}>ลง</button>
+    <button class="btn plain" data-k="h-${id}" data-act="hide" data-id="${id}" aria-label="${a.hidden?'แสดง':'ซ่อน'} ${nm}">${a.hidden?'แสดง':'ซ่อน'}</button>
+    <button class="btn plain" data-k="a-${id}" data-act="edit-area" data-id="${id}" aria-label="แก้ไข ${nm}">แก้ไข</button>
+    <button class="btn plain danger" data-act="del-area" data-id="${id}" aria-label="ลบ ${nm}">ลบ</button></div></div>`;
+  };
+  $('#p-settings').innerHTML=`<section class="sec"><div class="row" style="margin:0"><h2>ด้านที่บันทึก</h2><button class="btn" data-act="new-area">เพิ่มด้าน</button></div>
+  <div class="list">${S.areas.map(row).join('')||'<p class="empty">ยังไม่มีด้าน เพิ่มด้านแรกเพื่อเริ่มบันทึก</p>'}</div></section>
+  <section class="sec"><h2>ข้อมูลส่วนหัว</h2><form id="profile" class="form" style="max-width:520px;margin-top:10px"><label class="f"><span>ชื่อ</span><input name="name" maxlength="100" value="${esc(S.profile.name)}"></label><label class="f"><span>คำแนะนำตัวสั้นๆ</span><input name="tagline" maxlength="200" value="${esc(S.profile.tagline)}"></label><div><button class="btn">บันทึกข้อมูลส่วนหัว</button></div></form></section>
+  <section class="sec"><h2>สำรองข้อมูล</h2><p class="muted" style="max-width:65ch">ข้อมูลเก็บอยู่ในเบราว์เซอร์นี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์หรือย้ายเครื่อง บันทึกจะหายไป ควรส่งออกไฟล์เก็บไว้เป็นระยะ</p><p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="export">ส่งออกไฟล์สำรอง</button><button class="btn" data-act="import">นำเข้าไฟล์</button></p></section>`;
+}
+
+/* ---------- หน้าต่างแก้ไข ---------- */
+const dlg=$('#dlg');
+function openDlg(html,onSubmit,small){
+  dlg.className=small?'small':'';
+  dlg.innerHTML=`<form method="dialog">${html}</form>`;
+  dlg.setAttribute('aria-label',dlg.querySelector('h2').textContent);
+  dlg.firstChild.onsubmit=ev=>{ev.preventDefault();if(onSubmit(new FormData(ev.target),ev.submitter)!==false)dlg.close()};
+  dlg.showModal();
+}
+const cancel='<button type="button" class="btn" data-act="close">ยกเลิก</button>';
+/* ช่องที่มีแต่ช่องว่างถือว่ายังไม่ได้กรอก */
+function needText(name){const t=dlg.querySelector(`[name=${name}]`);t.value='';t.reportValidity();return false}
+function entryDialog(e,preset={}){
+  const as=shown();
+  if(!as.length){ui.tab='settings';render();toast('ต้องมีด้านที่แสดงอยู่อย่างน้อยหนึ่งด้านก่อน');return}
+  const cur=e||{weekStart:preset.w||thisWeek(),areaId:preset.id||(ui.areas.size===1?[...ui.areas][0]:as[0].id),title:'',note:'',values:{},tags:[]};
+  const w0=cur.weekStart===thisWeek()&&!e?iso(new Date()):cur.weekStart;
+  openDlg(`<h2>${e?'แก้ไขบันทึก':'เพิ่มบันทึก'}</h2><div class="form">
+    <fieldset><legend>ด้าน</legend><div class="pick">${as.map(a=>`<label ${sty(a)}><input type="radio" name="area" value="${esc(a.id)}" ${a.id===cur.areaId?'checked':''}><span>${icon(a.icon)}${esc(a.name)}</span></label>`).join('')}</div></fieldset>
+    <div><label class="f"><span>วันใดก็ได้ในสัปดาห์</span><input type="date" name="week" required min="1900-01-01" max="2999-12-31" value="${w0}"></label>
+    <p class="small muted" id="wk" style="margin-top:6px"></p></div>
+    <label class="f"><span>หัวข้อ</span><input name="title" required maxlength="200" value="${esc(cur.title)}" autofocus></label>
+    <label class="f"><span>โน้ต</span><textarea name="note" rows="4" maxlength="20000">${esc(cur.note)}</textarea></label>
+    <div id="vals" class="two"></div>
+    <label class="f"><span>แท็ก คั่นด้วยจุลภาค</span><input name="tags" value="${esc(cur.tags.join(', '))}"></label></div>
+    <div class="foot">${e?`<button type="button" class="btn danger left" data-act="del-entry" data-id="${esc(e.id)}">ลบบันทึก</button>`:''}${cancel}<button class="btn main">บันทึก</button></div>`,
+  fd=>{
+    const title=fd.get('title').trim();
+    if(!title)return needText('title');
+    const a=areaOf(fd.get('area')),values={...cur.values};
+    for(const m of a.metrics){const r=fd.get('m:'+m.id);if(r===''||r===null)delete values[m.id];else values[m.id]=Number(r)}
+    const tags=[...new Set(fd.get('tags').split(',').map(t=>t.trim().replace(/^#/,'').slice(0,40)).filter(Boolean))];
+    const rec={id:e?.id||uid(),weekStart:getWeekStart(fd.get('week')),areaId:a.id,title,note:fd.get('note').trim(),values,tags,updatedAt:Date.now()};
+    ui.fresh=rec.id;ui.peek=rec.weekStart;ui.page=null;
+    commit(()=>{const i=S.entries.findIndex(x=>x.id===rec.id);if(i<0)S.entries.push(rec);else S.entries[i]=rec},'บันทึกแล้ว');
+    ui.fresh=null;
+    if(ui.tab==='timeline')document.querySelector('.entry.fresh')?.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'});
+  });
+  const f=dlg.firstChild,vals=f.querySelector('#vals'),draft={...cur.values};
+  const sync=()=>{
+    vals.innerHTML=areaOf(f.area.value).metrics.map(m=>`<label class="f"><span>${esc(m.label)}${m.unit?` (${esc(m.unit)})`:''}</span><input type="number" step="any" inputmode="decimal" name="m:${esc(m.id)}" data-m="${esc(m.id)}" value="${draft[m.id]??''}"></label>`).join('');
+    vals.hidden=!vals.innerHTML;
+  };
+  const wk=()=>f.querySelector('#wk').textContent=f.week.value&&f.week.validity.valid?`จะบันทึกในสัปดาห์ ${range(getWeekStart(f.week.value))}`:'';
+  vals.oninput=ev=>draft[ev.target.dataset.m]=ev.target.value;
+  f.onchange=ev=>{if(ev.target.name==='area')sync()};f.week.oninput=wk;sync();wk();
+}
+function areaDialog(a){
+  const slots=[1,2,3,4,5,6,7,8],used=new Set(S.areas.map(x=>x.color)),free=slots.map(i=>'c'+i).find(c=>!used.has(c))||'c1';
+  const cur=a||{name:'',icon:'',color:free,goal:'',metrics:[]},custom=cur.color[0]==='#',hex=custom?cur.color:'#7a8699';
+  const mrow=m=>`<div class="mrow" data-id="${esc(m.id)}"><input aria-label="ชื่อตัวเลข" placeholder="เช่น หน้าที่อ่าน" maxlength="80" value="${esc(m.label)}"><input aria-label="หน่วย" placeholder="หน่วย" maxlength="30" value="${esc(m.unit)}"><select aria-label="วิธีสรุป">${Object.entries(AGG).map(([k,t])=>`<option value="${k}" ${k===m.agg?'selected':''}>${t}</option>`).join('')}</select><button type="button" class="btn plain danger" data-act="del-metric">ลบ</button></div>`;
+  openDlg(`<h2>${a?'แก้ไขด้าน':'เพิ่มด้าน'}</h2><div class="form">
+    <label class="f"><span>ชื่อด้าน</span><input name="name" required maxlength="80" value="${esc(cur.name)}" autofocus></label><fieldset><legend>ไอคอน</legend><div class="sw icons">${[...new Set([iconKey(cur.icon),...Object.keys(ICONS)])].map(k=>`<label title="${esc(ICON_NAMES[k]||k)}"><input type="radio" name="icon" value="${esc(k)}" aria-label="${esc(ICON_NAMES[k]||k)}" ${k===iconKey(cur.icon)?'checked':''}><span>${icon(k)}</span></label>`).join('')}</div></fieldset>
+    <fieldset><legend>สี</legend><div class="sw">${slots.map(i=>`<label style="--a:var(--c${i})"><input type="radio" name="color" value="c${i}" aria-label="สีที่ ${i}" ${cur.color==='c'+i?'checked':''}><span></span></label>`).join('')}<label style="--a:${hex}" id="cust"><input type="radio" name="color" value="custom" aria-label="สีกำหนดเอง" ${custom?'checked':''}><span></span></label><input type="color" name="hex" aria-label="เลือกสีเอง" value="${hex}"></div></fieldset>
+    <label class="f"><span>เป้าหมาย (ไม่บังคับ)</span><input name="goal" maxlength="300" value="${esc(cur.goal)}"></label>
+    <fieldset><legend>ตัวเลขที่ติดตาม</legend><p class="small muted" style="margin-bottom:8px">กรอกในแต่ละสัปดาห์ แล้วดูผลสรุปเป็นกราฟในแดชบอร์ด</p><div id="ms">${cur.metrics.map(mrow).join('')}</div><button type="button" class="btn" id="addm">เพิ่มตัวเลข</button></fieldset></div>
+    <div class="foot">${cancel}<button class="btn main">บันทึก</button></div>`,
+  fd=>{
+    const name=fd.get('name').trim();
+    if(!name)return needText('name');
+    const metrics=[...dlg.querySelectorAll('.mrow')].map(r=>{const[l,u,g]=r.querySelectorAll('input,select');return{id:r.dataset.id,label:l.value.trim(),unit:u.value.trim(),agg:g.value}}).filter(m=>m.label);
+    const rec={name,icon:fd.get('icon').trim(),color:fd.get('color')==='custom'?fd.get('hex'):fd.get('color'),goal:fd.get('goal').trim(),metrics};
+    commit(()=>{if(a)Object.assign(areaOf(a.id),rec);else S.areas.push({id:uid(),hidden:false,...rec})},a?'แก้ไขด้านแล้ว':'เพิ่มด้านแล้ว',true);
+  });
+  const f=dlg.firstChild;
+  f.querySelector('#addm').onclick=()=>{f.querySelector('#ms').insertAdjacentHTML('beforeend',mrow({id:uid(),label:'',unit:'',agg:'sum'}));f.querySelector('.mrow:last-child input').focus()};
+  f.hex.oninput=()=>{f.querySelector('#cust').style.setProperty('--a',f.hex.value);f.color.value='custom'};
+}
+function deleteAreaDialog(a){
+  const n=S.entries.filter(e=>e.areaId===a.id).length,others=S.areas.filter(x=>x.id!==a.id);
+  openDlg(`<h2>ลบด้าน “${esc(a.name)}”</h2>${n?`<p>ด้านนี้มี ${nf.format(n)} บันทึก เลือกว่าจะทำอย่างไรกับบันทึกเหล่านี้</p><label class="f" style="margin-top:12px"><span>บันทึกในด้านนี้</span><select name="to">${others.map(o=>`<option value="${esc(o.id)}">ย้ายไป ${esc(o.name)}</option>`).join('')}<option value="">ลบทั้งหมดไปด้วย</option></select></label>`:'<p>ด้านนี้ยังไม่มีบันทึก</p>'}<div class="foot">${cancel}<button class="btn danger">ลบด้านนี้</button></div>`,
+  fd=>commit(()=>{
+    const to=fd.get('to')&&areaOf(fd.get('to'));
+    if(to){
+      const mine=S.entries.filter(e=>e.areaId===a.id);
+      /* พาตัวเลขที่มีข้อมูลไปด้วย */
+      for(const m of a.metrics)if(mine.some(e=>Number.isFinite(e.values[m.id]))&&!to.metrics.some(x=>x.id===m.id))to.metrics.push(m);
+      mine.forEach(e=>e.areaId=to.id);
+    }else S.entries=S.entries.filter(e=>e.areaId!==a.id);
+    S.areas=S.areas.filter(x=>x.id!==a.id);
+  },'ลบด้านแล้ว',true),true);
+}
+
+/* ---------- ส่งออก / นำเข้า ---------- */
+function exportJson(){
+  const data={...S,exportedAt:new Date().toISOString(),entries:S.entries.map(e=>({...e,week:weekCode(e.weekStart)}))};
+  const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  Object.assign(document.createElement('a'),{href:u,download:`cv-timeline-${iso(new Date())}.json`}).click();
+  setTimeout(()=>URL.revokeObjectURL(u),1e4);
+  toast('ส่งออกไฟล์สำรองแล้ว');
+}
+async function importJson(file){
+  let d;
+  try{d=normalize(JSON.parse(await file.text()))}
+  catch(e){toast('นำเข้าไม่ได้: '+(e instanceof SyntaxError?'ไฟล์ไม่ใช่ JSON ที่ถูกต้อง':e.message));return}
+  openDlg(`<h2>นำเข้าไฟล์</h2><p>ในไฟล์มี ${nf.format(d.entries.length)} บันทึก และ ${nf.format(d.areas.length)} ด้าน</p><p class="muted" style="margin-top:8px">“รวม” จะเก็บข้อมูลปัจจุบันไว้ ถ้าบันทึกซ้ำกันจะใช้ฉบับที่แก้ไขล่าสุด ส่วน “แทนที่ทั้งหมด” จะใช้ข้อมูลในไฟล์แทน</p><div class="foot">${cancel}<button class="btn danger" value="replace">แทนที่ทั้งหมด</button><button class="btn main" value="merge">รวม</button></div>`,
+  (_,btn)=>commit(()=>{
+    if(btn?.value==='replace'){S=d;return}
+    for(const a of d.areas){
+      const o=areaOf(a.id);
+      if(!o)S.areas.push(a);else for(const m of a.metrics)if(!o.metrics.some(x=>x.id===m.id))o.metrics.push(m);
+    }
+    for(const e of d.entries){
+      const i=S.entries.findIndex(x=>x.id===e.id);
+      if(i<0)S.entries.push(e);else if(e.updatedAt>S.entries[i].updatedAt)S.entries[i]=e;
+    }
+    if(d.start<S.start)S.start=d.start;
+    for(const k of['name','tagline'])S.profile[k]||=d.profile[k];
+  },'นำเข้าแล้ว',true),true);
+}
+let tt;
+function toast(msg,undo){
+  const t=$('#toast');
+  t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button>เลิกทำ</button>':''}`;t.hidden=false;
+  if(undo)t.querySelector('button').onclick=()=>{t.hidden=true;undo()};
+  clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?9000:4000);
+}
+const clearFilters=()=>{ui.areas.clear();ui.month='';ui.q='';$('#q').value=''};
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function jump(w){
+  if(!document.getElementById('w-'+w)&&visEntries().some(e=>e.weekStart===w)){clearFilters();render()}
+  const el=document.getElementById('w-'+w);
+  if(!el){entryDialog(null,{w});return}
+  el.scrollIntoView({behavior:calm()?'auto':'smooth'});
+  el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1500);
+}
+
+/* ---------- เหตุการณ์ ---------- */
+const act={
+  tab:d=>{
+    if(ui.tab===d.v)return;
+    ui.tab=d.v;const p=$('#p-'+d.v);p.classList.add('in');setTimeout(()=>p.classList.remove('in'),600);render();scrollTo(0,0);
+  },
+  span:d=>{ui.span=d.v;render()},
+  'new-entry':d=>entryDialog(null,d),
+  'edit-entry':d=>entryDialog(S.entries.find(e=>e.id===d.id)),
+  'del-entry':d=>{dlg.close();commit(()=>S.entries=S.entries.filter(e=>e.id!==d.id),'ลบบันทึกแล้ว',true)},
+  filter:d=>{if(!d.id)ui.areas.clear();else if(!ui.areas.delete(d.id))ui.areas.add(d.id);render()},
+  clear:()=>{clearFilters();render()},
+  jump:d=>jump(d.w),
+  page:d=>{ui.page+=+d.v;ui.peek=null;renderStrip()},
+  cell:d=>{if(d.n==='0')return entryDialog(null,d);clearFilters();ui.areas.add(d.id);ui.tab='timeline';render();jump(d.w)},
+  'new-area':()=>areaDialog(),
+  'edit-area':d=>areaDialog(areaOf(d.id)),
+  'del-area':d=>deleteAreaDialog(areaOf(d.id)),
+  hide:d=>commit(()=>{const a=areaOf(d.id);a.hidden=!a.hidden}),
+  move:d=>commit(()=>{const i=S.areas.findIndex(a=>a.id===d.id),j=i+ +d.v;[S.areas[i],S.areas[j]]=[S.areas[j],S.areas[i]]}),
+  'del-metric':(d,b)=>{
+    const r=b.closest('.mrow'),n=S.entries.filter(e=>Number.isFinite(e.values[r.dataset.id])).length;
+    if(n&&!d.sure){d.sure=1;b.textContent=`ลบ ${n} ค่า?`}else r.remove();
+  },
+  close:()=>dlg.close(),export:exportJson,import:()=>$('#file').click(),
+};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(b)act[b.dataset.act](b.dataset,b)});
+$('.tabs').addEventListener('keydown',ev=>{
+  const s={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[ev.key];if(!s)return;ev.preventDefault();
+  const l=[...ev.currentTarget.children],n=l[(l.indexOf(ev.target)+s+l.length)%l.length];n.focus();n.click();
+});
+$('#q').oninput=ev=>{ui.q=ev.target.value;renderTimeline(ui)};
+$('#month').onchange=ev=>{ui.month=ev.target.value;renderTimeline(ui)};
+$('#file').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(f)importJson(f)};
+/* คีย์ลัด: N เพิ่มบันทึก, / ค้นหา (อ้างตำแหน่งปุ่ม จึงใช้ได้ทั้งแป้นไทยและอังกฤษ) */
+document.addEventListener('keydown',ev=>{
+  if(dlg.open||ev.ctrlKey||ev.metaKey||ev.altKey||ev.target.closest('input,select,textarea'))return;
+  if(ev.code==='KeyN'){ev.preventDefault();entryDialog()}
+  if(ev.code==='Slash'){ev.preventDefault();act.tab({v:'timeline'});$('#q').focus()}
+});
+document.addEventListener('submit',ev=>{
+  if(ev.target.id!=='profile')return;
+  ev.preventDefault();const f=new FormData(ev.target);
+  commit(()=>S.profile={name:f.get('name').trim(),tagline:f.get('tagline').trim()},'บันทึกข้อมูลส่วนหัวแล้ว');
+});
+addEventListener('storage',ev=>{if(ev.key===KEY&&ev.newValue){S=loadState();render()}});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(ui.tab==='dashboard'){drawPlots();setWeek(null)}},120)});
+saveState();render();
+</script>
+</body>
+</html>
