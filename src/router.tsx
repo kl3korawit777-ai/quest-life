@@ -9,6 +9,7 @@ import { LoginPage } from './features/auth/LoginPage'
 import { TodayPage } from './features/today/TodayPage'
 import { QuestsPage } from './features/quests/QuestsPage'
 import { RewardsPage } from './features/rewards/RewardsPage'
+import { CvPage } from './features/cv/CvPage'
 import { SettingsPage } from './features/settings/SettingsPage'
 
 // HashRouter: GitHub Pages ไม่รองรับ path routing ของ SPA
@@ -27,6 +28,7 @@ export const router = createHashRouter([
           { path: '/rewards', element: <RewardsPage /> },
           { path: '/board', element: <BoardPage /> },
           { path: '/stats', element: <StatsPage /> },
+          { path: '/cv', element: <CvPage /> },
           { path: '/settings', element: <SettingsPage /> },
         ],
       },

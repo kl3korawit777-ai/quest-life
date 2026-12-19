@@ -138,6 +138,16 @@ Files to touch: `supabase/migrations/0010_app_links.sql`, `supabase/tests/0010_a
 #### Step 9.3: รายการ "แอปของฉัน" ใต้เมนูซ้าย (Size: S) — Blocked by: 9.1
 - เปิดแท็บใหม่ (`target="_blank" rel="noopener noreferrer"`), ซ่อนทั้งส่วนเมื่อยังไม่มีแอป, ซ่อนไปพร้อมเมนูเมื่อพับเมนู
 
+### Phase 10: CV บันทึกรายสัปดาห์ — เพิ่ม 19 ธ.ค. 2569
+ที่มา: ผู้ใช้มีไฟล์ `cv-timeline.html` (เก็บใน localStorage) อยากให้เป็นฟีเจอร์ในแอปและเก็บใน Supabase ซิงก์ทุกเครื่อง; ขอบเขตครบเหมือนไฟล์เดิม (ยกเว้นชื่อ/คำโปรยโปรไฟล์)
+Verified when: เพิ่มด้านและบันทึกรายสัปดาห์ → เห็นในไทม์ไลน์/แดชบอร์ด → เปิดอีกเครื่องเห็นเหมือนกัน; นำเข้าไฟล์ JSON ที่ส่งออกจากไฟล์เดิมได้
+Files to touch: `supabase/migrations/0012_cv.sql`, `supabase/tests/0012_cv.test.sql`, `src/features/cv/*`, `src/router.tsx`, `src/components/layout/AppShell.tsx`, `src/components/ui/Icon.tsx`, `src/lib/api/errors.ts`
+#### Step 10.1: ตาราง `cv_areas`, `cv_entries` + RLS (Size: M) — Blocked by: 0.2
+- ตามแบบใน `docs/backend.md` §2.1 — CRUD ตรง ไม่เกี่ยวกับ Coins; สัปดาห์เริ่มวันจันทร์; ลบด้านแล้วบันทึกหายตาม (UI ให้เลือกย้ายก่อน)
+#### Step 10.2: หน้า CV — ไทม์ไลน์, แดชบอร์ด, ด้าน/สำรองข้อมูล (Size: L) — Blocked by: 10.1
+- "สัปดาห์ปัจจุบัน" ใช้ `get_today().day` แล้วหาวันจันทร์ฝั่งเว็บ (ไม่ใช่ logic ของเควส/period)
+- Test seams: unit test `weeks.ts`, `stats.ts`, `importExport.ts`
+
 ## 4. Decision log
 | Decision | Chosen option | Why |
 | --- | --- | --- |
@@ -198,3 +208,4 @@ Files to touch: `supabase/migrations/0010_app_links.sql`, `supabase/tests/0010_a
 | 7 กระดานให้กำลังใจ | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 8 ธ.ค. 2569) |
 | 8 เป้าหมาย | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 8 ธ.ค. 2569) |
 | 9 แอปของฉัน | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 17 ธ.ค. 2569); migration `0010_app_links` อยู่บน production แล้ว; **ยังไม่ได้รัน `db:test`** ของ 0010 (เครื่องไม่มี WSL จึงรัน Docker ไม่ได้) |
+| 10 CV บันทึกรายสัปดาห์ | 🔧 โค้ดเสร็จ ยังไม่ commit/push; migration `0012_cv` ยังไม่ได้รันบน production; **ยังไม่ได้รัน `db:test`** (ไม่มี Docker) |

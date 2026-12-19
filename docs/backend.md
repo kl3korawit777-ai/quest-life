@@ -253,6 +253,24 @@ Index: `(user_id, horizon)`
 | sort_order | int | NOT NULL DEFAULT 0 |
 | created_at, updated_at | timestamptz | `updated_at` ผ่าน `app_private.touch_updated_at` |
 
+**cv_areas / cv_entries** (Phase 10 — CV บันทึกรายสัปดาห์, ไม่เกี่ยวกับ Coins)
+
+| table.column | type | constraint |
+|---|---|---|
+| cv_areas.id, user_id | | UNIQUE(user_id, id) |
+| cv_areas.name | text | CHECK ยาว 1–80 |
+| cv_areas.icon_key | text | CHECK in 16 ไอคอน (home, trend, book, activity, wallet, briefcase, users, target, heart, star, code, globe, music, camera, cup, leaf) |
+| cv_areas.color | text | CHECK `^(c[1-8]\|#[0-9A-Fa-f]{6})$` |
+| cv_areas.goal | text | ≤ 300 |
+| cv_areas.hidden, sort_order | boolean, int | |
+| cv_areas.metrics | jsonb | array ≤ 12 รายการ, ≤ 4000 ตัวอักษร (`{id,label,unit,agg}`; agg = sum/avg/last) |
+| cv_entries.area_id | uuid | FK (user_id, area_id) → cv_areas ON DELETE CASCADE |
+| cv_entries.week_start | date | ต้องเป็นวันจันทร์ ช่วง 2000-01-03..2100-12-27 (ฝั่งเว็บคำนวณจากวันที่ที่เลือก) |
+| cv_entries.title, note | text | title 1–200, note ≤ 20000 |
+| cv_entries.metric_values | jsonb | object ≤ 4000 ตัวอักษร (`{metricId: number}`) |
+| cv_entries.tags | text[] | ≤ 20 แท็ก, รวม ≤ 800 ตัวอักษร |
+| จำกัดจำนวน | trigger | ด้าน ≤ 20, บันทึก ≤ 5000 → raise `cv_full` |
+
 Trigger BEFORE INSERT จำกัด ≤ 20 แถวต่อผู้ใช้ (`links_full`) Index: `(user_id, sort_order)`
 
 ### 2.2 RLS และสิทธิ์ต่อตาราง
@@ -275,6 +293,8 @@ Trigger BEFORE INSERT จำกัด ≤ 20 แถวต่อผู้ใช�
 | board_items | ✔ | ✔ | ✔ | ✔ | CRUD ตรง |
 | goals | ✔ | ✔ | ✔ ไม่รวม `done_at` | ✔ | ledger คงอยู่ |
 | app_links | ✔ | ✔ | ✔ (title, url, icon_key, color, sort_order) | ✔ | CRUD ตรง (Phase 9) |
+| cv_areas | ✔ | ✔ | ✔ (name, icon_key, color, goal, hidden, metrics, sort_order) | ✔ | CRUD ตรง (Phase 10) |
+| cv_entries | ✔ | ✔ | ✔ (area_id, week_start, title, note, metric_values, tags) | ✔ | CRUD ตรง (Phase 10) |
 
 **Ledger append-only สองชั้น**: (1) ไม่ GRANT INSERT/UPDATE/DELETE ให้ client (2) trigger `BEFORE UPDATE OR DELETE` และ `BEFORE TRUNCATE` raise exception แม้เจ้าของตารางเรียก อนุญาตเฉพาะเมื่อ `current_setting('app.allow_ledger_delete', true) = 'on'` (ไว้ลบ user อย่างจงใจใน SQL editor)
 
@@ -569,6 +589,7 @@ Helper ทดสอบสองผู้ใช้: `tests.as_user(uuid)` ตั�
 | `0009_month_items.sql` | 4 (แก้ภายหลัง) | `get_month` แสดงเฉพาะเควสที่ระบุวัน (signature เดิม) | มีอยู่แล้ว |
 | `0010_app_links.sql` | 9 | `app_links` + CHECK + trigger จำกัด 20 + RLS | CHECK url (`http://`, `javascript:`, ช่องว่าง, ยาวเกิน 300 ถูกปฏิเสธ), icon/color, trigger 20 แถว, RLS สองผู้ใช้, `anon` ทำอะไรไม่ได้ |
 | `0011_app_links_html.sql` | 9 | ผ่อน CHECK `app_links.url`: รับ `apps/ชื่อ.html` (ไฟล์ใน `public/apps/`) เพิ่มจาก `https://` | `apps/x.html` ผ่าน; `file:`, `..`, โฟลเดอร์ย่อย, `/` นำหน้า, ไม่ใช่ .html, ช่องว่าง, `http:` ถูกปฏิเสธ |
+| `0012_cv.sql` | 10 | `cv_areas` + `cv_entries` + CHECK + trigger จำกัด + RLS | week_start ต้องเป็นวันจันทร์, color/icon/metrics CHECK, ลบด้านแล้วบันทึกหายตาม, จำกัดจำนวน (`cv_full`), RLS สองผู้ใช้, FK ข้ามผู้ใช้ไม่ได้ |
 
 Deploy: `supabase db push` หลัง `supabase test db` ผ่านบน local; migration เก็บใน git
 

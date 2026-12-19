@@ -16,6 +16,7 @@ export const NAV_ITEMS: readonly { to: string; label: string; icon: IconName }[]
   { to: '/rewards', label: 'รางวัล', icon: 'reward' },
   { to: '/board', label: 'กระดาน', icon: 'board' },
   { to: '/stats', label: 'สถิติ', icon: 'stats' },
+  { to: '/cv', label: 'CV', icon: 'cv' },
   { to: '/settings', label: 'ตั้งค่า', icon: 'settings' },
 ]
 
