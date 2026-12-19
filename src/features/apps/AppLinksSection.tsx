@@ -47,7 +47,7 @@ function LinkForm({
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
-        placeholder="https://…github.io/…"
+        placeholder="https://…github.io/… หรือ apps/ชื่อไฟล์.html"
         error={urlError}
         onChange={(e) => set({ url: e.target.value })}
       />

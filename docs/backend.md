@@ -568,6 +568,7 @@ Helper ทดสอบสองผู้ใช้: `tests.as_user(uuid)` ตั�
 | `0008_goals.sql` | 8 | `goals`, `complete_goal`, `uncomplete_goal`, `check_ledger` v4 | complete/uncomplete/replay; bonus 0 ไม่สร้าง ledger; ลบ goal ที่เสร็จแล้ว ledger คงอยู่; B เรียกกับ goal ของ A → `not_found` |
 | `0009_month_items.sql` | 4 (แก้ภายหลัง) | `get_month` แสดงเฉพาะเควสที่ระบุวัน (signature เดิม) | มีอยู่แล้ว |
 | `0010_app_links.sql` | 9 | `app_links` + CHECK + trigger จำกัด 20 + RLS | CHECK url (`http://`, `javascript:`, ช่องว่าง, ยาวเกิน 300 ถูกปฏิเสธ), icon/color, trigger 20 แถว, RLS สองผู้ใช้, `anon` ทำอะไรไม่ได้ |
+| `0011_app_links_html.sql` | 9 | ผ่อน CHECK `app_links.url`: รับ `apps/ชื่อ.html` (ไฟล์ใน `public/apps/`) เพิ่มจาก `https://` | `apps/x.html` ผ่าน; `file:`, `..`, โฟลเดอร์ย่อย, `/` นำหน้า, ไม่ใช่ .html, ช่องว่าง, `http:` ถูกปฏิเสธ |
 
 Deploy: `supabase db push` หลัง `supabase test db` ผ่านบน local; migration เก็บใน git
 

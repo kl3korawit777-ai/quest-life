@@ -1,5 +1,6 @@
 import { Icon } from '../../components/ui'
 import { AppBadge } from './AppBadge'
+import { linkHref } from './url'
 import { useAppLinks } from './useAppLinks'
 
 /** รายการ "แอปของฉัน" ใต้เมนูหลัก — ไม่แสดงเลยตอนโหลด/ผิดพลาด/ยังไม่มีแอป */
@@ -15,7 +16,7 @@ export function AppNav() {
         {links.data.map((a) => (
           <li key={a.id} className="flex min-w-0 flex-[1_1_150px] lg:flex-none">
             <a
-              href={a.url}
+              href={linkHref(a.url)}
               target="_blank"
               rel="noopener noreferrer"
               className="press flex min-h-[44px] w-full min-w-0 items-center gap-3 rounded-[14px] px-3 text-[15px] font-medium text-[var(--ink)] no-underline"

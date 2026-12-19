@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { displayHost, normalizeUrl } from './url'
+import { displayHost, linkHref, normalizeUrl } from './url'
 
 describe('normalizeUrl', () => {
   it('เติม https:// และ trim', () => {
@@ -19,6 +19,23 @@ describe('normalizeUrl', () => {
     expect(normalizeUrl('https://').ok).toBe(false)
     expect(normalizeUrl('abc').ok).toBe(false)
     expect(normalizeUrl(`https://a.co/${'a'.repeat(300)}`).ok).toBe(false)
+  })
+})
+
+describe('ไฟล์ .html ในโปรเจกต์', () => {
+  it('รับ apps/x.html และเก็บเป็นพาธ', () => {
+    expect(normalizeUrl('apps/port.html')).toEqual({ ok: true, url: 'apps/port.html' })
+    expect(normalizeUrl('/apps/port.html')).toEqual({ ok: true, url: 'apps/port.html' })
+    expect(normalizeUrl('public/apps/my-app.v2.html')).toEqual({ ok: true, url: 'apps/my-app.v2.html' })
+  })
+  it('ปฏิเสธ file: และพาธแปลก ๆ', () => {
+    expect(normalizeUrl('file:///C:/x.html').ok).toBe(false)
+    expect(normalizeUrl('apps/../x.html').ok).toBe(false)
+    expect(normalizeUrl('apps/a/b.html').ok).toBe(false)
+  })
+  it('linkHref ต่อ base กับพาธ แต่ไม่แตะ https', () => {
+    expect(linkHref('apps/port.html')).toBe(`${import.meta.env.BASE_URL}apps/port.html`)
+    expect(linkHref('https://a.co/x')).toBe('https://a.co/x')
   })
 })
 
