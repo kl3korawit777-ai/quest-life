@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Button, Glass, useToast } from '../../components/ui'
+import { Button, useToast } from '../../components/ui'
 import { errorMessage } from '../../lib/api/errors'
 import { formatDateShort } from '../../lib/format'
 import type { TodayQuest } from '../today/useToday'
@@ -61,33 +61,34 @@ export function OrderProposal({ order, quests }: { order: string[]; quests: Toda
   )
 }
 
-export function AiCard({ day, quests }: { day: string; quests: TodayQuest[] }) {
+/** รายงานสรุปล่าสุด (อยู่ในกล่องจดหมาย) */
+export function StellaReport({ day, quests }: { day: string; quests: TodayQuest[] }) {
   const toast = useToast()
   const report = useAiReport()
   const summarize = useSummarize((code) => toast.show(errorMessage(code), 'error'))
   const r = report.data
 
   return (
-    <Glass as="section" aria-labelledby="ai-h" className="flex flex-col gap-3 p-[22px]">
-      <div className="flex flex-wrap items-center gap-2 px-1">
-        <h2 id="ai-h" className="m-0 flex-1 text-xl font-bold">
-          สรุปจาก Stella
-        </h2>
+    <section aria-labelledby="ai-h" className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 id="ai-h" className="m-0 flex-1 text-base font-bold">
+          รายงานจาก Stella
+        </h3>
         <Button variant="secondary" loading={summarize.isPending} onClick={() => summarize.mutate()}>
           สรุปตอนนี้
         </Button>
       </div>
-      {report.isSuccess && !r && <p className="m-0 px-1 text-[15px] text-[var(--ink-soft)]">ยังไม่มีสรุป กด “สรุปตอนนี้” หรือเปิดสรุปอัตโนมัติ 12.00 น. ในหน้าตั้งค่า</p>}
+      {report.isSuccess && !r && <p className="m-0 text-[15px] text-[var(--ink-soft)]">ยังไม่มีสรุป กด “สรุปตอนนี้” หรือเปิดสรุปอัตโนมัติ 12.00 น. ในหน้าตั้งค่า</p>}
       {r && (
         <>
-          <p className="m-0 px-1 text-[13px] text-[var(--ink-soft)]">
+          <p className="m-0 text-[13px] text-[var(--ink-soft)]">
             {r.day === day ? 'วันนี้' : formatDateShort(r.day)} เวลา {new Date(r.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.
           </p>
-          <p className="m-0 whitespace-pre-wrap break-words px-1 text-[15px]">{r.summary}</p>
+          <p className="m-0 whitespace-pre-wrap break-words text-[15px]">{r.summary}</p>
           {r.day === day && <OrderProposal order={r.quest_order} quests={quests} />}
           {r.day === day && <Suggestions items={r.suggestions} quests={quests} />}
         </>
       )}
-    </Glass>
+    </section>
   )
 }

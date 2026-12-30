@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Sky } from './Sky'
 import { StellaDock } from '../../features/ai/StellaDock'
+import { InboxDock } from '../../features/inbox/InboxDock'
 import { Icon, Logo, type IconName } from '../ui'
 import { AppNav } from '../../features/apps/AppNav'
 import { useProfile } from '../../features/settings/useProfile'
@@ -75,7 +76,7 @@ export function AppShell() {
               onClick={() => toggleNav(true)}
               aria-label="ซ่อนเมนู"
               aria-expanded={true}
-              className="press ml-auto grid h-11 w-11 place-items-center rounded-[14px] border-0 bg-transparent p-0 text-[var(--ink-soft)]"
+              className="press ml-auto mr-14 grid h-11 w-11 place-items-center rounded-[14px] border-0 bg-transparent p-0 text-[var(--ink-soft)] lg:mr-0"
             >
               <Icon name="chevron-left" size={20} />
             </button>
@@ -99,9 +100,10 @@ export function AppShell() {
           </div>
           <AppNav />
         </nav>
-        <main className={`box-border flex min-w-0 flex-1 flex-col gap-5 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-24 ${collapsed ? 'pt-[72px] sm:pt-[76px] lg:pt-[76px]' : ''}`}>
+        <main className={`box-border flex min-w-0 flex-1 flex-col gap-5 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-24 lg:pt-[76px] ${collapsed ? 'pt-[72px] sm:pt-[76px]' : ''}`}>
           <Outlet />
         </main>
+        <InboxDock />
         <StellaDock />
       </div>
     </Sky>

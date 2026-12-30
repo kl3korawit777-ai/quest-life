@@ -5,7 +5,7 @@ import { errorMessage } from '../../lib/api/errors'
 import { queryKeys } from '../../lib/api/queries'
 import { supabase } from '../../lib/supabase'
 import type { TodayData, TodayQuest } from '../today/useToday'
-import { OrderProposal, Suggestions } from './AiCard'
+import { OrderProposal, Suggestions } from './StellaReport'
 import { StellaFace, type StellaMood } from './StellaFace'
 import { callAi, type ChatMessage, type Suggestion } from './useAi'
 
