@@ -21,6 +21,7 @@ export const RPC_ERROR_CODES = [
   'ai_limit',
   'ai_unavailable',
   'ai_not_configured',
+  'image_unreadable',
 ] as const
 
 export type RpcErrorCode = (typeof RPC_ERROR_CODES)[number]
@@ -45,6 +46,7 @@ const MESSAGES: Record<string, string> = {
   ai_limit: 'ใช้ผู้ช่วยครบโควตาของวันนี้แล้ว ลองใหม่พรุ่งนี้',
   ai_unavailable: 'ผู้ช่วยตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้ง',
   ai_not_configured: 'ยังไม่ได้ตั้งค่า API key ของผู้ช่วย',
+  image_unreadable: 'อ่านตัวเลขจากภาพไม่ได้ ลองภาพที่ชัดกว่านี้หรือกรอกเอง',
   // รหัส Postgres จาก CRUD ตรง
   '23514': 'ข้อมูลไม่ถูกต้อง ตรวจแล้วลองใหม่',
   '23505': 'ชื่อซ้ำ ใช้ชื่ออื่น',

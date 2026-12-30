@@ -7,7 +7,7 @@ import { useProfile } from '../../features/settings/useProfile'
 import { setTheme } from '../../lib/theme'
 import { useSkyProgress } from './useSkyProgress'
 
-/** เมนู 8 รายการตามลำดับในดีไซน์ (docs/design/Main.dc.html) */
+/** เมนูตามลำดับในดีไซน์ (docs/design/Main.dc.html) + สุขภาพ, CV */
 export const NAV_ITEMS: readonly { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'วันนี้', icon: 'today' },
   { to: '/calendar', label: 'ปฏิทิน', icon: 'calendar' },
@@ -16,6 +16,7 @@ export const NAV_ITEMS: readonly { to: string; label: string; icon: IconName }[]
   { to: '/rewards', label: 'รางวัล', icon: 'reward' },
   { to: '/board', label: 'กระดาน', icon: 'board' },
   { to: '/stats', label: 'สถิติ', icon: 'stats' },
+  { to: '/health', label: 'สุขภาพ', icon: 'heart' },
   { to: '/cv', label: 'CV', icon: 'cv' },
   { to: '/settings', label: 'ตั้งค่า', icon: 'settings' },
 ]

@@ -284,6 +284,9 @@ Trigger BEFORE INSERT จำกัด ≤ 20 แถวต่อผู้ใช�
 | ai_reports.quest_order, suggestions | jsonb | array ≤ 8000 ตัวอักษร |
 | ai_usage (user_id, day) | PK | นับ `chat` (≤ 30/วัน), `summary` (≤ 10/วัน) → `ai_limit` |
 
+**health_logs** (Phase 11.2) — PK (user_id, day); `steps` 0–100000, `calories` 0–20000, `exercise_minutes`/`sleep_minutes` 0–1440, `heart_rate` 20–250, `stress` 0–100, `water` 0–50, `energy` 1–5 (ทุกค่าว่างได้), `note` ≤ 1000 (ไม่ส่งให้ AI) ไม่เก็บภาพหน้าจอ
+เพิ่ม `ai_prefs.health` (default false) และ `ai_usage.image` (≤ 10/วัน)
+
 ### 2.2 RLS และสิทธิ์ต่อตาราง
 
 ทุก policy เป็น `TO authenticated` ใช้ `user_id = (select auth.uid())` ทุกตาราง `ENABLE` + `FORCE ROW LEVEL SECURITY` และ `anon` ไม่ได้สิทธิ์อะไรเลย
@@ -309,6 +312,7 @@ Trigger BEFORE INSERT จำกัด ≤ 20 แถวต่อผู้ใช�
 | ai_prefs | ✔ | ✔ เฉพาะ `daily` | ✔ เฉพาะ `daily` | ✘ | CRUD ตรง (Phase 11.1) |
 | ai_reports | ✔ | ✘ | ✘ | ✘ | เขียนโดย Edge Function `ai` (service_role) |
 | ai_usage | ✘ | ✘ | ✘ | ✘ | ผ่าน `ai_take` เท่านั้น |
+| health_logs | ✔ | ✔ ไม่รวม `user_id` | ✔ ไม่รวม `user_id` | ✔ | CRUD ตรง (Phase 11.2) |
 
 **Ledger append-only สองชั้น**: (1) ไม่ GRANT INSERT/UPDATE/DELETE ให้ client (2) trigger `BEFORE UPDATE OR DELETE` และ `BEFORE TRUNCATE` raise exception แม้เจ้าของตารางเรียก อนุญาตเฉพาะเมื่อ `current_setting('app.allow_ledger_delete', true) = 'on'` (ไว้ลบ user อย่างจงใจใน SQL editor)
 
@@ -533,6 +537,7 @@ Edge Function `ai` (`supabase/functions/ai/`, `verify_jwt=false` ตรวจส
 | `summary` | JWT ผู้ใช้ | สรุปวันนี้ บันทึกลง `ai_reports` |
 | `chat` (`messages[]`) | JWT ผู้ใช้ | `{text, order, quest_suggestions}` ไม่เก็บประวัติ |
 | `daily` | header `x-cron-secret` | สรุปให้ผู้ใช้ที่ `ai_prefs.daily` (pg_cron `0 5 * * *` UTC) |
+| `image` (`images[]` JPEG base64 1–8 ชิ้น) | JWT ผู้ใช้ | ตัวเลขสุขภาพที่อ่านได้ (ไม่บันทึก ไม่เก็บภาพ); อ่านไม่ได้ → `image_unreadable` |
 
 Error: `{error: code}` — `unauthenticated`, `invalid_input`, `ai_limit`, `ai_unavailable`, `ai_not_configured`
 AI ไม่มีสิทธิ์เขียนเควส/Coins: การเปลี่ยนทุกอย่างผู้ใช้กดเอง
@@ -624,6 +629,7 @@ Helper ทดสอบสองผู้ใช้: `tests.as_user(uuid)` ตั�
 | `0011_app_links_html.sql` | 9 | ผ่อน CHECK `app_links.url`: รับ `apps/ชื่อ.html` (ไฟล์ใน `public/apps/`) เพิ่มจาก `https://` | `apps/x.html` ผ่าน; `file:`, `..`, โฟลเดอร์ย่อย, `/` นำหน้า, ไม่ใช่ .html, ช่องว่าง, `http:` ถูกปฏิเสธ |
 | `0012_cv.sql` | 10 | `cv_areas` + `cv_entries` + CHECK + trigger จำกัด + RLS | week_start ต้องเป็นวันจันทร์, color/icon/metrics CHECK, ลบด้านแล้วบันทึกหายตาม, จำกัดจำนวน (`cv_full`), RLS สองผู้ใช้, FK ข้ามผู้ใช้ไม่ได้ |
 | `0013_ai.sql` | 11.1 | `ai_prefs`, `ai_reports`, `ai_usage`, `ai_context`, `ai_take`, `ai_cron_ok`, pg_cron + pg_net | สิทธิ์ service_role เท่านั้น, โควตา, secret ผิด, RLS สองผู้ใช้ |
+| `0014_health.sql` | 11.2 | `health_logs`, `ai_prefs.health`, `ai_usage.image`, `ai_take`/`ai_context` (signature เดิม) | ช่วงค่า, ส่งสุขภาพเฉพาะเมื่อเปิดสวิตช์และไม่ส่งโน้ต, โควตาภาพ, RLS สองผู้ใช้ |
 
 Deploy: `supabase db push` หลัง `supabase test db` ผ่านบน local; migration เก็บใน git
 

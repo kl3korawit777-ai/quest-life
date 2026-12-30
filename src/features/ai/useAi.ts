@@ -20,8 +20,12 @@ const prefsKey = ['ai', 'prefs'] as const
 
 /** เรียกฟังก์ชัน ai; โยนรหัส error สำหรับ errorMessage */
 export async function callAi(body: { mode: 'summary' } | { mode: 'chat'; messages: ChatMessage[] }): Promise<AiResult> {
+  return invokeAi<AiResult>(body)
+}
+
+export async function invokeAi<T>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke('ai', { body })
-  if (!error) return data as AiResult
+  if (!error) return data as T
   let code = error instanceof FunctionsFetchError ? 'network' : 'ai_unavailable'
   if (error instanceof FunctionsHttpError) {
     const res = await (error.context as Response).json().catch(() => null)
@@ -74,23 +78,23 @@ export function useApplyOrder(onError: (code: string | undefined) => void) {
   })
 }
 
-export function useAiDaily(onError: (code: string | undefined) => void) {
+export function useAiPref(key: 'daily' | 'health', onError: (code: string | undefined) => void) {
   const queryClient = useQueryClient()
   const query = useQuery({
-    queryKey: prefsKey,
+    queryKey: [...prefsKey, key],
     queryFn: async () => {
-      const { data, error } = await supabase.from('ai_prefs').select('daily').maybeSingle()
+      const { data, error } = await supabase.from('ai_prefs').select('daily, health').maybeSingle()
       if (error) throw error
-      return (data?.daily as boolean | undefined) ?? false
+      return Boolean((data as Record<string, boolean> | null)?.[key])
     },
   })
   const save = useMutation({
-    mutationFn: async (daily: boolean) => {
+    mutationFn: async (value: boolean) => {
       // ไม่มี grant บน user_id จึง upsert ตรง ๆ ไม่ได้: แก้ก่อน ไม่มีแถวค่อยเพิ่ม
-      const upd = await supabase.from('ai_prefs').update({ daily }).not('daily', 'is', null).select('daily')
+      const upd = await supabase.from('ai_prefs').update({ [key]: value } as never).not('daily', 'is', null).select('daily')
       if (upd.error) throw upd.error
       if (upd.data.length === 0) {
-        const ins = await supabase.from('ai_prefs').insert({ daily })
+        const ins = await supabase.from('ai_prefs').insert({ [key]: value } as never)
         if (ins.error) throw ins.error
       }
     },

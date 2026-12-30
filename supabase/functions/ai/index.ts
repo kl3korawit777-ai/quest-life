@@ -16,6 +16,7 @@ import {
   SUMMARY_REQUEST,
   SYSTEM_PROMPT,
 } from './logic.ts'
+import { cleanImageValues, IMAGE_PROMPT, IMAGE_SCHEMA, type ImageValues, parseImages } from './health.ts'
 
 const ORIGINS = ['https://kl3korawit777-ai.github.io', 'http://localhost:5173']
 
@@ -35,22 +36,17 @@ async function context(user: string): Promise<AiContext> {
   return data as AiContext
 }
 
-async function take(user: string, kind: 'chat' | 'summary') {
+async function take(user: string, kind: 'chat' | 'summary' | 'image') {
   const { error } = await db.rpc('ai_take', { p_user: user, p_kind: kind })
   if (error) throw new AppError(error.message === 'ai_limit' ? 'ai_limit' : 'ai_unavailable', error.message === 'ai_limit' ? 429 : 500)
 }
 
-async function ask(ctx: AiContext, messages: ChatMessage[]): Promise<AiResult> {
+/** เรียกโมเดลแบบ structured output แล้วคืนข้อความ JSON */
+async function callModel(req: Omit<Anthropic.MessageCreateParamsNonStreaming, 'model' | 'max_tokens'>): Promise<string> {
   if (!Deno.env.get('ANTHROPIC_API_KEY')) throw new AppError('ai_not_configured', 503)
   let response
   try {
-    response = await new Anthropic().messages.create({
-      model: MODEL,
-      max_tokens: 8000,
-      system: `${SYSTEM_PROMPT}\n\n${dataBlock(ctx)}`,
-      messages,
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: RESULT_SCHEMA } },
-    })
+    response = await new Anthropic().messages.create({ model: MODEL, max_tokens: 8000, ...req })
   } catch (e) {
     console.error('anthropic', e instanceof Anthropic.APIError ? e.status : 'network')
     throw new AppError('ai_unavailable', 502)
@@ -61,9 +57,38 @@ async function ask(ctx: AiContext, messages: ChatMessage[]): Promise<AiResult> {
     throw new AppError('ai_unavailable', 502)
   }
   const block = response.content.find((b) => b.type === 'text')
-  const result = block?.type === 'text' ? cleanResult(block.text, ctx) : null
+  if (block?.type !== 'text') throw new AppError('ai_unavailable', 502)
+  return block.text
+}
+
+async function ask(ctx: AiContext, messages: ChatMessage[]): Promise<AiResult> {
+  const text = await callModel({
+    system: `${SYSTEM_PROMPT}\n\n${dataBlock(ctx)}`,
+    messages,
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: RESULT_SCHEMA } },
+  })
+  const result = cleanResult(text, ctx)
   if (!result) throw new AppError('ai_unavailable', 502)
   return result
+}
+
+// ภาพถูกส่งต่อให้โมเดลแล้วทิ้ง ไม่บันทึกที่ไหน
+async function readImage(images: string[]): Promise<ImageValues> {
+  const text = await callModel({
+    messages: [
+      {
+        role: 'user',
+        content: [
+          ...images.map((data) => ({ type: 'image' as const, source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data } })),
+          { type: 'text' as const, text: IMAGE_PROMPT },
+        ],
+      },
+    ],
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: IMAGE_SCHEMA } },
+  })
+  const values = cleanImageValues(text)
+  if (!values) throw new AppError('image_unreadable', 422)
+  return values
 }
 
 async function summarize(user: string): Promise<AiResult> {
@@ -83,7 +108,7 @@ async function summarize(user: string): Promise<AiResult> {
 }
 
 async function handle(req: Request): Promise<unknown> {
-  const body = (await req.json().catch(() => null)) as { mode?: string; messages?: unknown } | null
+  const body = (await req.json().catch(() => null)) as { mode?: string; messages?: unknown; images?: unknown } | null
 
   if (body?.mode === 'daily') {
     const { data: ok } = await db.rpc('ai_cron_ok', { p_secret: req.headers.get('x-cron-secret') ?? '' })
@@ -108,6 +133,12 @@ async function handle(req: Request): Promise<unknown> {
   if (!user) throw new AppError('unauthenticated', 401)
 
   if (body?.mode === 'summary') return await summarize(user)
+  if (body?.mode === 'image') {
+    const images = parseImages(body.images)
+    if (!images) throw new AppError('invalid_input', 400)
+    await take(user, 'image')
+    return await readImage(images)
+  }
   if (body?.mode === 'chat') {
     const messages = parseMessages(body.messages)
     if (!messages) throw new AppError('invalid_input', 400)

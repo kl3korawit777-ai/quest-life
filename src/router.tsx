@@ -9,6 +9,7 @@ import { LoginPage } from './features/auth/LoginPage'
 import { TodayPage } from './features/today/TodayPage'
 import { QuestsPage } from './features/quests/QuestsPage'
 import { RewardsPage } from './features/rewards/RewardsPage'
+import { HealthPage } from './features/health/HealthPage'
 import { CvPage } from './features/cv/CvPage'
 import { SettingsPage } from './features/settings/SettingsPage'
 
@@ -28,6 +29,7 @@ export const router = createHashRouter([
           { path: '/rewards', element: <RewardsPage /> },
           { path: '/board', element: <BoardPage /> },
           { path: '/stats', element: <StatsPage /> },
+          { path: '/health', element: <HealthPage /> },
           { path: '/cv', element: <CvPage /> },
           { path: '/settings', element: <SettingsPage /> },
         ],
