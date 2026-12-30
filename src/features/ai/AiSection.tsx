@@ -8,7 +8,7 @@ export function AiSection() {
   return (
     <Glass as="section" aria-labelledby="ai-set-h" className="flex flex-col gap-3 p-6">
       <h2 id="ai-set-h" className="m-0 text-xl font-bold">
-        ผู้ช่วย AI
+        Stella (ผู้ช่วย AI)
       </h2>
       <div className="flex items-center gap-3">
         <span className="flex-1 text-[15px]">สรุปอัตโนมัติทุกวัน 12.00 น.</span>

@@ -94,11 +94,11 @@ function Assistant() {
   return (
     <Glass as="section" aria-labelledby="h-ai" className="flex flex-col gap-3 p-[22px]">
       <h2 id="h-ai" className="m-0 text-xl font-bold">
-        ถามผู้ช่วยเรื่องสุขภาพ
+        ถาม Stella เรื่องสุขภาพ
       </h2>
       <div className="flex items-center gap-3">
-        <span className="flex-1 text-[15px]">ให้ผู้ช่วยเห็นตัวเลขสุขภาพ 7 วันล่าสุด</span>
-        <Switch checked={pref.query.data ?? false} aria-label="ให้ผู้ช่วยเห็นตัวเลขสุขภาพ 7 วันล่าสุด" disabled={!pref.query.isSuccess || pref.save.isPending} onChange={(v) => pref.save.mutate(v)} />
+        <span className="flex-1 text-[15px]">ให้ Stella เห็นตัวเลขสุขภาพ 7 วันล่าสุด</span>
+        <Switch checked={pref.query.data ?? false} aria-label="ให้ Stella เห็นตัวเลขสุขภาพ 7 วันล่าสุด" disabled={!pref.query.isSuccess || pref.save.isPending} onChange={(v) => pref.save.mutate(v)} />
       </div>
       <p className="m-0 text-[13px] text-[var(--ink-soft)]">เมื่อเปิด ตัวเลขจะถูกส่งให้ Anthropic ตอนสรุปหรือแชท (โน้ตไม่ถูกส่ง) คำตอบไม่ใช่คำแนะนำทางการแพทย์</p>
       {pref.query.data && (
@@ -292,7 +292,7 @@ export function HealthPage() {
             ))}
           </div>
           <label className="flex flex-col gap-1 text-[13px] text-[var(--ink-soft)]">
-            โน้ต (ไม่ส่งให้ผู้ช่วย)
+            โน้ต (ไม่ส่งให้ Stella)
             <textarea className="field" rows={3} maxLength={1000} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
           </label>
           <Button type="submit" loading={save.isPending} disabled={reading}>

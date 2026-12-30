@@ -107,7 +107,7 @@ export function QuestsPage() {
   const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null)
   const [confirmHide, setConfirmHide] = useState(false)
 
-  // ข้อเสนอจากผู้ช่วย: เติมฟอร์มให้ตรวจ ไม่บันทึกเอง
+  // ข้อเสนอจาก Stella: เติมฟอร์มให้ตรวจ ไม่บันทึกเอง
   const location = useLocation()
   const navigate = useNavigate()
   const suggestion = (location.state as { suggestion?: Suggestion } | null)?.suggestion
@@ -118,15 +118,15 @@ export function QuestsPage() {
     if (s.action === 'add') {
       setSelId(null)
       setDraft({ ...emptyDraft(presets.mid), title: s.title, goalType: s.goal_type, goalValue: String(s.goal_value), coins: String(s.coins) })
-      setMsg({ text: 'ข้อเสนอจากผู้ช่วย ตรวจแล้วกด “สร้างเควส”', error: false })
+      setMsg({ text: 'ข้อเสนอจาก Stella ตรวจแล้วกด “สร้างเควส”', error: false })
     } else if (target) {
       setSelId(target.id)
       if (s.action === 'adjust') {
         setDraft({ ...toDraft(target), goalValue: target.goal_type === 'check' ? '1' : String(s.goal_value), coins: String(s.coins) })
-        setMsg({ text: 'ข้อเสนอจากผู้ช่วย ตรวจแล้วกด “บันทึกการแก้ไข”', error: false })
+        setMsg({ text: 'ข้อเสนอจาก Stella ตรวจแล้วกด “บันทึกการแก้ไข”', error: false })
       } else {
         setDraft(toDraft(target))
-        setMsg({ text: 'ผู้ช่วยเสนอให้ปิดเควสนี้ ปิดได้ด้วยสวิตช์ในรายการ', error: false })
+        setMsg({ text: 'Stella เสนอให้ปิดเควสนี้ ปิดได้ด้วยสวิตช์ในรายการ', error: false })
       }
     }
     navigate(location.pathname, { replace: true, state: null })
