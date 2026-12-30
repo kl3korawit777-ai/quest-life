@@ -7,7 +7,7 @@
   "project_id": "PROJECT612",
 
   // ai ตรวจสิทธิ์เองในโค้ด (pg_cron ไม่มี JWT)
-  "functions": { "ai": { "verify_jwt": false } },
+  "functions": { "ai": { "verify_jwt": false }, "ingest": { "verify_jwt": false } },
 
   "api": {
     "enabled": true,

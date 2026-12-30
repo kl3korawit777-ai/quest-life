@@ -78,12 +78,12 @@ export function useApplyOrder(onError: (code: string | undefined) => void) {
   })
 }
 
-export function useAiPref(key: 'daily' | 'health', onError: (code: string | undefined) => void) {
+export function useAiPref(key: 'daily' | 'health' | 'mail', onError: (code: string | undefined) => void) {
   const queryClient = useQueryClient()
   const query = useQuery({
     queryKey: [...prefsKey, key],
     queryFn: async () => {
-      const { data, error } = await supabase.from('ai_prefs').select('daily, health').maybeSingle()
+      const { data, error } = await supabase.from('ai_prefs').select('daily, health, mail').maybeSingle()
       if (error) throw error
       return Boolean((data as Record<string, boolean> | null)?.[key])
     },

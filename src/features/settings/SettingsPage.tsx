@@ -4,6 +4,7 @@ import { Button, Dialog, Field, Glass, Icon, Segmented, Switch } from '../../com
 import { supabase } from '../../lib/supabase'
 import { ACCENTS, GLASS_MAX, GLASS_MIN, glassAlphaFor, setTheme, useResolvedTheme, useThemeSettings, type ThemeChoice } from '../../lib/theme'
 import { AiSection } from '../ai/AiSection'
+import { InboxSection } from '../inbox/InboxSection'
 import { AppLinksSection } from '../apps/AppLinksSection'
 import { useAuth } from '../auth/AuthProvider'
 import { CategoriesSection } from './CategoriesSection'
@@ -197,6 +198,7 @@ export function SettingsPage() {
         <CategoriesSection />
         <AppLinksSection />
         <AiSection />
+        <InboxSection />
       </div>
 
       <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-5">

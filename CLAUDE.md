@@ -50,7 +50,8 @@ src/
 supabase/
   migrations/NNNN_name.sql
   tests/NNNN_name.test.sql
-  functions/ai/          Edge Function ผู้ช่วย AI (logic.ts ทดสอบด้วย vitest)
+  functions/ai/          Edge Function ผู้ช่วย AI Stella (logic.ts ทดสอบด้วย vitest)
+  functions/ingest/      รับข้อมูลจากแหล่งภายนอกด้วย token (Gmail)
 docs/  prompts/
 ```
 

@@ -9,6 +9,7 @@ import { Button, CoinFloat, CoinIcon, Dialog, Glass, useToast, type CoinFloatIte
 import { difficultyCoins, useProfile } from '../settings/useProfile'
 import { TaskDialog } from './TaskDialog'
 import { AiCard } from '../ai/AiCard'
+import { InboxCard } from '../inbox/InboxCard'
 import { QuestCard } from './QuestCard'
 import { TimerPanel } from '../timer/TimerPanel'
 import { StopTimerDialog } from '../timer/StopTimerDialog'
@@ -248,6 +249,7 @@ export function TodayPage() {
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[2_1_420px] flex-col gap-5">
           {data && <AiCard day={data.day} quests={data.quests} />}
+          {data && <InboxCard />}
           <Glass as="section" aria-labelledby="q-h" className="flex flex-col gap-3 p-[22px]">
             <div className="flex items-baseline justify-between gap-3 px-1">
               <h2 id="q-h" className="m-0 text-xl font-bold">

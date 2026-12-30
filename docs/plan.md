@@ -152,6 +152,7 @@ Files to touch: `supabase/migrations/0012_cv.sql`, `supabase/tests/0012_cv.test.
 - โมเดล `claude-haiku-5-5` ผ่าน Supabase Edge Function; สรุป 12.00 น. + chat; เสนอลำดับ/ปรับเควส (ผู้ใช้กดยืนยันเอง)
 - 11.1 แกน AI + จัดเควส · 11.2 หน้าสุขภาพ · 11.3 กล่องจดหมายหน้าแรก (Gmail Apps Script) · 11.4 รับสรุปจากพอร์ตหุ้น + Subscription Tracker
 - 11.2 เพิ่มการอัปโหลดภาพหน้าจอรายงานสุขภาพให้ AI อ่านตัวเลข (ผู้ใช้ขอ 30 ธ.ค. 2569); คะแนนคำนวณด้วยสูตรในแอป; เป้าคงที่ 10,000 ก้าว / 300 กิโลแคลอรี / 30 นาที
+- ผู้ช่วยชื่อ Stella ปุ่มลอยมุมขวาล่างทุกหน้า (ผู้ใช้อนุมัติแบบ 30 ธ.ค. 2569)
 
 ## 4. Decision log
 | Decision | Chosen option | Why |
@@ -218,4 +219,5 @@ Files to touch: `supabase/migrations/0012_cv.sql`, `supabase/tests/0012_cv.test.
 | 9 แอปของฉัน | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 17 ธ.ค. 2569); migration `0010_app_links` อยู่บน production แล้ว; **ยังไม่ได้รัน `db:test`** ของ 0010 (เครื่องไม่มี WSL จึงรัน Docker ไม่ได้) |
 | 10 CV บันทึกรายสัปดาห์ | 🔧 push และรัน migration `0012_cv` บน production แล้ว; รอผู้ใช้ยืนยันว่าใช้ได้; **ยังไม่ได้รัน `db:test`** (ไม่มี Docker) |
 | 11.1 ผู้ช่วย AI: แกน + จัดเควส | 🔧 push, migration `0013_ai`, ฟังก์ชัน `ai` ขึ้น production แล้ว; รอ API key และผู้ใช้ทดสอบ; **ยังไม่ได้รัน `db:test`** |
-| 11.2 หน้าสุขภาพ + อ่านภาพ | 🔧 โค้ดเสร็จ ยังไม่ push/deploy; migration `0014_health` ยังไม่ได้รันบน production; **ยังไม่ได้รัน `db:test`** |
+| 11.2 หน้าสุขภาพ + อ่านภาพ | 🔧 ขึ้น production แล้ว; รอผู้ใช้ทดสอบ; **ยังไม่ได้รัน `db:test`** |
+| 11.3 กล่องจดหมาย + Stella ลอยมุมจอ | 🔧 โค้ดเสร็จ; ผู้ใช้ต้องติดตั้ง Apps Script เอง (`docs/gmail-apps-script.md`); **ยังไม่ได้รัน `db:test`** |

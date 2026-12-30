@@ -287,6 +287,8 @@ Trigger BEFORE INSERT จำกัด ≤ 20 แถวต่อผู้ใช�
 **health_logs** (Phase 11.2) — PK (user_id, day); `steps` 0–100000, `calories` 0–20000, `exercise_minutes`/`sleep_minutes` 0–1440, `heart_rate` 20–250, `stress` 0–100, `water` 0–50, `energy` 1–5 (ทุกค่าว่างได้), `note` ≤ 1000 (ไม่ส่งให้ AI) ไม่เก็บภาพหน้าจอ
 เพิ่ม `ai_prefs.health` (default false) และ `ai_usage.image` (≤ 10/วัน)
 
+**ingest_tokens / mail_items** (Phase 11.3) — `ingest_tokens` (user_id, source='gmail') เก็บ sha256 ของ token; `mail_items` (user_id, thread_id hex) เก็บผู้ส่ง ≤200, หัวข้อ ≤300, เวลา ไม่เก็บเนื้อหา; pg_cron ลบที่เก่ากว่า 7 วัน; เพิ่ม `ai_prefs.mail` (default false)
+
 ### 2.2 RLS และสิทธิ์ต่อตาราง
 
 ทุก policy เป็น `TO authenticated` ใช้ `user_id = (select auth.uid())` ทุกตาราง `ENABLE` + `FORCE ROW LEVEL SECURITY` และ `anon` ไม่ได้สิทธิ์อะไรเลย
@@ -313,6 +315,8 @@ Trigger BEFORE INSERT จำกัด ≤ 20 แถวต่อผู้ใช�
 | ai_reports | ✔ | ✘ | ✘ | ✘ | เขียนโดย Edge Function `ai` (service_role) |
 | ai_usage | ✘ | ✘ | ✘ | ✘ | ผ่าน `ai_take` เท่านั้น |
 | health_logs | ✔ | ✔ ไม่รวม `user_id` | ✔ ไม่รวม `user_id` | ✔ | CRUD ตรง (Phase 11.2) |
+| ingest_tokens | ✔ ไม่รวม `token_hash` | ✘ (`create_ingest_token`) | ✘ | ✔ (เพิกถอน) | Phase 11.3 |
+| mail_items | ✔ | ✘ (`ingest_mail`) | ✘ | ✔ | Phase 11.3 |
 
 **Ledger append-only สองชั้น**: (1) ไม่ GRANT INSERT/UPDATE/DELETE ให้ client (2) trigger `BEFORE UPDATE OR DELETE` และ `BEFORE TRUNCATE` raise exception แม้เจ้าของตารางเรียก อนุญาตเฉพาะเมื่อ `current_setting('app.allow_ledger_delete', true) = 'on'` (ไว้ลบ user อย่างจงใจใน SQL editor)
 
@@ -544,6 +548,13 @@ AI ไม่มีสิทธิ์เขียนเควส/Coins: การ
 
 ---
 
+### 5.8 กล่องจดหมาย (Phase 11.3)
+- `create_ingest_token(p_source text) returns text` — authenticated; สร้าง/แทน token คืนค่าจริงครั้งเดียว
+- `ingest_mail(p_token text, p_items jsonb) returns int` — service_role; แทนรายการเดิมทั้งชุด (≤ 30) ; token ผิด → `unauthenticated`
+- Edge Function `ingest` (`verify_jwt=false`): POST `{items[]}` header `x-ingest-token`, ≤ 64 KB; สคริปต์อยู่ที่ `docs/gmail-apps-script.md`
+
+---
+
 ## 6. Failure modes
 
 | สถานการณ์ | ตรวจพบ | Client ทำอย่างไร |
@@ -630,6 +641,7 @@ Helper ทดสอบสองผู้ใช้: `tests.as_user(uuid)` ตั�
 | `0012_cv.sql` | 10 | `cv_areas` + `cv_entries` + CHECK + trigger จำกัด + RLS | week_start ต้องเป็นวันจันทร์, color/icon/metrics CHECK, ลบด้านแล้วบันทึกหายตาม, จำกัดจำนวน (`cv_full`), RLS สองผู้ใช้, FK ข้ามผู้ใช้ไม่ได้ |
 | `0013_ai.sql` | 11.1 | `ai_prefs`, `ai_reports`, `ai_usage`, `ai_context`, `ai_take`, `ai_cron_ok`, pg_cron + pg_net | สิทธิ์ service_role เท่านั้น, โควตา, secret ผิด, RLS สองผู้ใช้ |
 | `0014_health.sql` | 11.2 | `health_logs`, `ai_prefs.health`, `ai_usage.image`, `ai_take`/`ai_context` (signature เดิม) | ช่วงค่า, ส่งสุขภาพเฉพาะเมื่อเปิดสวิตช์และไม่ส่งโน้ต, โควตาภาพ, RLS สองผู้ใช้ |
+| `0015_inbox.sql` | 11.3 | `ingest_tokens`, `mail_items`, `create_ingest_token`, `ingest_mail`, `ai_prefs.mail`, `ai_context` (signature เดิม), pg_cron ลบ 7 วัน | token ผิด/ถูกต้อง, แถวผิดรูปถูกข้าม, อ่าน hash ไม่ได้, RLS สองผู้ใช้ |
 
 Deploy: `supabase db push` หลัง `supabase test db` ผ่านบน local; migration เก็บใน git
 
