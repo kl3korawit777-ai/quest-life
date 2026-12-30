@@ -10,6 +10,7 @@ export type { AiResult, ChatMessage, Suggestion }
 export interface AiReport {
   day: string
   summary: string
+  mail_summary: string
   quest_order: string[]
   suggestions: Suggestion[]
   created_at: string
@@ -40,7 +41,7 @@ export function useAiReport() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('ai_reports')
-        .select('day, summary, quest_order, suggestions, created_at')
+        .select('day, summary, mail_summary, quest_order, suggestions, created_at')
         .order('day', { ascending: false })
         .limit(1)
         .maybeSingle()

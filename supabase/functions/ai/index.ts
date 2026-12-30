@@ -8,8 +8,12 @@ import {
   type AiContext,
   type AiResult,
   type ChatMessage,
+  cleanMailSummary,
   cleanResult,
   dataBlock,
+  MAIL_PROMPT,
+  MAIL_SCHEMA,
+  mailBlock,
   MODEL,
   parseMessages,
   RESULT_SCHEMA,
@@ -91,11 +95,30 @@ async function readImage(images: string[]): Promise<ImageValues> {
   return values
 }
 
+// เรียกแยกจากรายงานเควส: ข้อความอีเมลจึงไม่มีผลต่อลำดับหรือข้อเสนอเควส; ล้มเหลว → คงค่าเดิมไว้
+async function summarizeMail(mail: AiContext['mail']): Promise<string | null> {
+  if (!mail) return ''
+  if (!mail.length) return 'ไม่มีอีเมลใน 24 ชั่วโมงล่าสุด'
+  try {
+    const text = await callModel({
+      system: MAIL_PROMPT,
+      messages: [{ role: 'user', content: mailBlock(mail) }],
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: MAIL_SCHEMA } },
+    })
+    return cleanMailSummary(text)
+  } catch (e) {
+    console.error('mail', e instanceof AppError ? e.code : 'error')
+    return null
+  }
+}
+
 async function summarize(user: string): Promise<AiResult> {
   const ctx = await context(user)
   await take(user, 'summary')
   const result = await ask(ctx, [{ role: 'user', content: SUMMARY_REQUEST }])
+  const mail = await summarizeMail(ctx.mail)
   const { error } = await db.from('ai_reports').upsert({
+    ...(mail === null ? {} : { mail_summary: mail }),
     user_id: user,
     day: ctx.today.day,
     summary: result.text,

@@ -561,6 +561,12 @@ AI ไม่มีสิทธิ์เขียนเควส/Coins: การ
 
 ---
 
+### 5.10 สรุปอีเมล (migration `0017_mail_summary.sql`)
+- `mail_items.snippet` (≤ 800) และ `ai_reports.mail_summary`; `ingest_mail` รับ `body` และสูงสุด 50 รายการ (signature เดิม)
+- Function `ai` สรุปอีเมลด้วยการเรียกโมเดลแยกจากรายงานเควส เฉพาะเมื่อ `ai_prefs.mail` เปิด
+
+---
+
 ## 6. Failure modes
 
 | สถานการณ์ | ตรวจพบ | Client ทำอย่างไร |

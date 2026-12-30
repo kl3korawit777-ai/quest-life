@@ -1,6 +1,6 @@
 # เชื่อม Gmail กับกล่องจดหมายใน Quest Life
 
-สคริปต์นี้รันในบัญชี Google ของคุณเอง ส่งเฉพาะ **ผู้ส่ง หัวข้อ และเวลา** ของอีเมลที่ยังไม่อ่านใน 24 ชั่วโมงล่าสุด (ไม่เกิน 30 รายการ) ไม่ส่งเนื้อหา
+สคริปต์นี้รันในบัญชี Google ของคุณเอง ส่ง **ผู้ส่ง หัวข้อ เวลา และเนื้อความช่วงต้น** ของอีเมลในกล่องขาเข้าช่วง 24 ชั่วโมงล่าสุด (ไม่เกิน 50 รายการ) เพื่อให้ Stella สรุป เซิร์ฟเวอร์ตัดลิงก์ ที่อยู่อีเมลในเนื้อความ และเลขยาว (เช่น OTP) ก่อนเก็บ
 
 Google จะขอสิทธิ์เข้าถึง Gmail แบบเต็ม (ข้อจำกัดของ `GmailApp`) แม้โค้ดนี้จะอ่านอย่างเดียว จึงควรใช้โค้ดด้านล่างตามนี้เท่านั้น และอย่าแชร์โปรเจกต์สคริปต์ให้คนอื่น
 
@@ -10,14 +10,14 @@ Google จะขอสิทธิ์เข้าถึง Gmail แบบเต
 3. Project Settings (รูปเฟือง) → Script Properties → เพิ่มชื่อ `QUEST_TOKEN` ค่าเป็น token ที่คัดลอก
 4. กลับไปหน้าโค้ด เลือกฟังก์ชัน `setup` แล้วกด Run และอนุญาตสิทธิ์
 
-`setup` จะส่งครั้งแรกทันที และตั้งให้ส่งทุกวันประมาณ 11.45 น.
+`setup` จะส่งครั้งแรกทันที และตั้งให้ส่งทุกชั่วโมง ต้องเปิด “ให้ Stella สรุปอีเมล” ในหน้าตั้งค่าด้วย
 
 ```javascript
 const INGEST_URL = 'https://cbkrgeinygjocywxmmjy.supabase.co/functions/v1/ingest'
 
 function sendUnread() {
   const token = PropertiesService.getScriptProperties().getProperty('QUEST_TOKEN')
-  const items = GmailApp.search('is:unread newer_than:1d', 0, 30).map((thread) => {
+  const items = GmailApp.search('in:inbox newer_than:1d', 0, 50).map((thread) => {
     const messages = thread.getMessages()
     const last = messages[messages.length - 1]
     return {
@@ -25,6 +25,7 @@ function sendUnread() {
       sender: last.getFrom(),
       subject: thread.getFirstMessageSubject(),
       sent_at: last.getDate().toISOString(),
+      body: last.getPlainBody().slice(0, 1000),
     }
   })
   const res = UrlFetchApp.fetch(INGEST_URL, {
@@ -39,7 +40,7 @@ function sendUnread() {
 
 function setup() {
   ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t))
-  ScriptApp.newTrigger('sendUnread').timeBased().everyDays(1).atHour(11).nearMinute(45).inTimezone('Asia/Bangkok').create()
+  ScriptApp.newTrigger('sendUnread').timeBased().everyHours(1).create()
   sendUnread()
 }
 ```

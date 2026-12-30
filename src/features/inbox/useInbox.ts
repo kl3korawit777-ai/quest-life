@@ -1,26 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 
-export interface MailItem {
-  thread_id: string
-  sender: string
-  subject: string
-  sent_at: string
-}
-
-const mailKey = ['inbox', 'mail'] as const
 const tokenKey = ['inbox', 'token'] as const
-
-export function useMail() {
-  return useQuery({
-    queryKey: mailKey,
-    queryFn: async () => {
-      const { data, error } = await supabase.from('mail_items').select('thread_id, sender, subject, sent_at').order('sent_at', { ascending: false })
-      if (error) throw error
-      return data as MailItem[]
-    },
-  })
-}
 
 export function useGmailToken(onError: (code: string | undefined) => void) {
   const queryClient = useQueryClient()

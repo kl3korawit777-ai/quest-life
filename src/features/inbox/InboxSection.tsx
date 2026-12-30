@@ -52,10 +52,10 @@ export function InboxSection() {
         </a>
       </p>
       <div className="flex items-center gap-3">
-        <span className="flex-1 text-[15px]">ให้ Stella เห็นผู้ส่งกับหัวข้อ</span>
-        <Switch checked={pref.query.data ?? false} aria-label="ให้ Stella เห็นผู้ส่งกับหัวข้อ" disabled={!pref.query.isSuccess || pref.save.isPending} onChange={(v) => pref.save.mutate(v)} />
+        <span className="flex-1 text-[15px]">ให้ Stella สรุปอีเมล</span>
+        <Switch checked={pref.query.data ?? false} aria-label="ให้ Stella สรุปอีเมล" disabled={!pref.query.isSuccess || pref.save.isPending} onChange={(v) => pref.save.mutate(v)} />
       </div>
-      <p className="m-0 text-[13px] text-[var(--ink-soft)]">เมื่อเปิด ผู้ส่งและหัวข้อจะถูกส่งให้ Anthropic ตอนสรุปหรือแชท</p>
+      <p className="m-0 text-[13px] text-[var(--ink-soft)]">เมื่อเปิด ผู้ส่ง หัวข้อ และเนื้อความช่วงต้น (ตัดลิงก์และรหัสออกแล้ว) จะถูกส่งให้ Anthropic ตอนสรุป</p>
     </Glass>
   )
 }
