@@ -8,7 +8,8 @@ import { supabase } from '../../lib/supabase'
 import { HEALTH_RANGES, type HealthKey } from '../../../supabase/functions/ai/health'
 import { callAi, useAiPref } from '../ai/useAi'
 import type { TodayData } from '../today/useToday'
-import { addDays, average, GOALS, healthScore, scoreLabel } from './logic'
+import { HealthExplorer } from './HealthExplorer'
+import { GOALS, healthScore, scoreLabel } from './logic'
 import { readHealthImage, useHealthLogs, useSaveHealth, type HealthLog } from './useHealth'
 
 const FIELDS: { key: HealthKey; label: string }[] = [
@@ -21,17 +22,7 @@ const FIELDS: { key: HealthKey; label: string }[] = [
   { key: 'water', label: 'น้ำ (แก้ว)' },
   { key: 'energy', label: 'พลังงาน (1–5)' },
 ]
-const TRENDS: { key: HealthKey; label: string; color: string; format: (n: number) => string }[] = [
-  { key: 'steps', label: 'ก้าว', color: '#2E8C86', format: (n) => `${formatNumber(n)} ก้าว` },
-  { key: 'sleep_minutes', label: 'การนอนหลับ', color: '#7A63C4', format: hm },
-  { key: 'heart_rate', label: 'การเต้นหัวใจ', color: '#C25D78', format: (n) => `${n} BPM` },
-  { key: 'stress', label: 'ความเครียด', color: '#D08A2E', format: (n) => `${n}` },
-]
 const QUESTIONS = ['สรุปสุขภาพของฉันวันนี้', 'ฉันควรปรับปรุงด้านไหนก่อนในวันนี้', 'เมื่อคืนฉันนอนพอไหม']
-
-function hm(n: number) {
-  return `${Math.floor(n / 60)} ชม. ${n % 60} นาที`
-}
 
 type Form = Record<HealthKey, string> & { note: string }
 
@@ -39,39 +30,6 @@ function toForm(row: HealthLog | undefined): Form {
   const f = { note: row?.note ?? '' } as Form
   for (const { key } of FIELDS) f[key] = row?.[key] == null ? '' : String(row[key])
   return f
-}
-
-function Trend({ label, color, format, days, values }: { label: string; color: string; format: (n: number) => string; days: string[]; values: (number | null)[] }) {
-  const last = values[values.length - 1]
-  const avg = average(values)
-  const max = Math.max(1, ...values.map((v) => v ?? 0))
-  const y = (v: number) => 100 - (v / max) * 92
-  return (
-    <div className="pane flex flex-col gap-2 rounded-[18px] p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="m-0 text-base font-bold">{label}</h3>
-        <span className="num text-lg font-bold">{last == null ? '--' : format(last)}</span>
-      </div>
-      <p className="m-0 text-[13px] text-[var(--ink-soft)]">ค่าเฉลี่ย 7 วัน: {avg == null ? 'ยังไม่มีข้อมูล' : format(avg)}</p>
-      <svg
-        role="img"
-        aria-label={`${label} 7 วัน: ${days.map((d, i) => `${formatDateShort(d)} ${values[i] == null ? 'ไม่มีข้อมูล' : format(values[i])}`).join(', ')}`}
-        viewBox="0 0 140 100"
-        preserveAspectRatio="none"
-        className="h-[90px] w-full"
-      >
-        {values.map((v, i) =>
-          v == null ? null : <rect key={days[i]} x={i * 20 + 6} y={y(v)} width="8" height={100 - y(v)} rx="2" fill={color} opacity={i === 6 ? 1 : 0.35} />,
-        )}
-        {avg != null && <line x1="0" x2="140" y1={y(avg)} y2={y(avg)} stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />}
-      </svg>
-      <div aria-hidden="true" className="num grid grid-cols-7 text-center text-xs text-[var(--ink-soft)]">
-        {days.map((d) => (
-          <span key={d}>{Number(d.slice(8))}</span>
-        ))}
-      </div>
-    </div>
-  )
 }
 
 function Assistant() {
@@ -194,7 +152,6 @@ export function HealthPage() {
     return <Skeleton rows={4} />
   }
 
-  const days = Array.from({ length: 7 }, (_, i) => addDays(day, i - 6))
   const score = row ? healthScore(row) : null
 
   return (
@@ -232,16 +189,7 @@ export function HealthPage() {
           ))}
         </Glass>
 
-        <Glass as="section" aria-labelledby="h-trend" className="flex flex-col gap-3 p-[22px]">
-          <h2 id="h-trend" className="m-0 text-xl font-bold">
-            แนวโน้ม 7 วัน
-          </h2>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-3">
-            {TRENDS.map((t) => (
-              <Trend key={t.key} label={t.label} color={t.color} format={t.format} days={days} values={days.map((d) => byDay.get(d)?.[t.key] ?? null)} />
-            ))}
-          </div>
-        </Glass>
+        <HealthExplorer byDay={byDay} today={today.data?.day ?? day} day={day} onPick={setPicked} />
 
         <Assistant />
       </div>

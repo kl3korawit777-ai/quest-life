@@ -48,3 +48,18 @@ export function planTiles(width: number, height: number, maxW = 800, tileH = 120
   }))
   return { width: w, height: h, tiles }
 }
+
+/** สถิติของช่วง; change = % ที่ค่าเฉลี่ยต่างจากช่วงก่อนหน้า (null เมื่อไม่มีข้อมูลพอ) */
+export function periodStats(values: readonly (number | null)[], previous: readonly (number | null)[], met?: (n: number) => boolean) {
+  const have = values.filter((x): x is number => x != null)
+  const avg = average(values)
+  const before = average(previous)
+  return {
+    count: have.length,
+    avg,
+    max: have.length ? Math.max(...have) : null,
+    min: have.length ? Math.min(...have) : null,
+    met: met ? have.filter(met).length : 0,
+    change: avg != null && before ? Math.round(((avg - before) / before) * 100) : null,
+  }
+}

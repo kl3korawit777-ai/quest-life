@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cleanImageValues, parseImages } from '../../../supabase/functions/ai/health'
-import { addDays, average, healthScore, planTiles } from './logic'
+import { addDays, average, healthScore, periodStats, planTiles } from './logic'
 
 describe('healthScore', () => {
   it('เต็มเมื่อถึงเป้าทุกค่า', () => {
@@ -47,5 +47,14 @@ describe('ผลอ่านภาพ', () => {
     expect(parseImages([])).toBeNull()
     expect(parseImages(['data:image/png;base64,abc'])).toBeNull()
     expect(parseImages(Array(9).fill('abcd'))).toBeNull()
+  })
+})
+
+describe('periodStats', () => {
+  it('สรุปช่วงและเทียบช่วงก่อน', () => {
+    expect(periodStats([10, null, 30], [10, 10], (n) => n >= 20)).toEqual({ count: 2, avg: 20, max: 30, min: 10, met: 1, change: 100 })
+  })
+  it('ไม่มีข้อมูล', () => {
+    expect(periodStats([null], [null])).toEqual({ count: 0, avg: null, max: null, min: null, met: 0, change: null })
   })
 })
