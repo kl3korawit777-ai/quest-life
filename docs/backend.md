@@ -555,6 +555,12 @@ AI ไม่มีสิทธิ์เขียนเควส/Coins: การ
 
 ---
 
+### 5.9 ส่งออกรายงานไป Obsidian
+- `export_reports(p_token text) returns jsonb` — service_role; token source `obsidian`; รายงาน 14 วันล่าสุด (migration `0016_obsidian.sql`)
+- Edge Function `export` (`verify_jwt=false`): GET header `x-export-token`, อ่านอย่างเดียว; สคริปต์ `scripts/obsidian-sync.ps1`
+
+---
+
 ## 6. Failure modes
 
 | สถานการณ์ | ตรวจพบ | Client ทำอย่างไร |
