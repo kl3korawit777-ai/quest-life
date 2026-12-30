@@ -92,4 +92,13 @@ if ($Setup) {
   return
 }
 
-Sync-Reports
+# รอบอัตโนมัติรันแบบซ่อนหน้าต่าง: จดผลล่าสุดไว้ให้ตรวจได้ (ไม่มี token หรือเนื้อหาสรุป)
+$logPath = Join-Path $ConfigDir 'sync.log'
+try {
+  $result = Sync-Reports
+  [IO.File]::WriteAllText($logPath, "$(Get-Date -Format 'yyyy-MM-dd HH:mm') สำเร็จ: $result", $utf8)
+  Write-Output $result
+} catch {
+  [IO.File]::WriteAllText($logPath, "$(Get-Date -Format 'yyyy-MM-dd HH:mm') ผิดพลาด: $($_.Exception.Message)", $utf8)
+  throw
+}

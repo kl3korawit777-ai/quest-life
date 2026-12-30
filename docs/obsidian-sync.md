@@ -12,6 +12,8 @@
 
 token อ่านได้เฉพาะรายงานสรุป เก็บแบบเข้ารหัสใน `%USERPROFILE%\.quest-life`
 
+ผลรอบล่าสุดอยู่ใน `%USERPROFILE%\.quest-life\sync.log` ถ้าขึ้น 401 แปลว่า token ถูกสร้างใหม่หรือเพิกถอน ให้รัน `-Setup` อีกครั้ง
+
 ## เลิกใช้
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\obsidian-sync.ps1 -Uninstall
