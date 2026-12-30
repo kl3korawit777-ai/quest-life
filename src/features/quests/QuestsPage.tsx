@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import type { Suggestion } from '../ai/useAi'
 import { errorMessage } from '../../lib/api/errors'
 import { queryKeys } from '../../lib/api/queries'
 import { Button, CoinIcon, Dialog, Glass, Switch, Skeleton, QueryError } from '../../components/ui'
@@ -104,6 +106,31 @@ export function QuestsPage() {
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(presets.mid))
   const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null)
   const [confirmHide, setConfirmHide] = useState(false)
+
+  // ข้อเสนอจากผู้ช่วย: เติมฟอร์มให้ตรวจ ไม่บันทึกเอง
+  const location = useLocation()
+  const navigate = useNavigate()
+  const suggestion = (location.state as { suggestion?: Suggestion } | null)?.suggestion
+  useEffect(() => {
+    if (!suggestion || !list.isSuccess || !profile.isSuccess) return
+    const s = suggestion
+    const target = quests.find((q) => q.id === s.quest_id)
+    if (s.action === 'add') {
+      setSelId(null)
+      setDraft({ ...emptyDraft(presets.mid), title: s.title, goalType: s.goal_type, goalValue: String(s.goal_value), coins: String(s.coins) })
+      setMsg({ text: 'ข้อเสนอจากผู้ช่วย ตรวจแล้วกด “สร้างเควส”', error: false })
+    } else if (target) {
+      setSelId(target.id)
+      if (s.action === 'adjust') {
+        setDraft({ ...toDraft(target), goalValue: target.goal_type === 'check' ? '1' : String(s.goal_value), coins: String(s.coins) })
+        setMsg({ text: 'ข้อเสนอจากผู้ช่วย ตรวจแล้วกด “บันทึกการแก้ไข”', error: false })
+      } else {
+        setDraft(toDraft(target))
+        setMsg({ text: 'ผู้ช่วยเสนอให้ปิดเควสนี้ ปิดได้ด้วยสวิตช์ในรายการ', error: false })
+      }
+    }
+    navigate(location.pathname, { replace: true, state: null })
+  }, [suggestion, list.isSuccess, profile.isSuccess]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const selected = quests.find((q) => q.id === selId) ?? null
   const isNew = selected === null

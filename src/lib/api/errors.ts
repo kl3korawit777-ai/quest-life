@@ -18,6 +18,9 @@ export const RPC_ERROR_CODES = [
   'board_full',
   'links_full',
   'cv_full',
+  'ai_limit',
+  'ai_unavailable',
+  'ai_not_configured',
 ] as const
 
 export type RpcErrorCode = (typeof RPC_ERROR_CODES)[number]
@@ -39,6 +42,9 @@ const MESSAGES: Record<string, string> = {
   board_full: 'กระดานเต็มแล้ว (200 ชิ้น) ลบบางชิ้นก่อน',
   links_full: 'เพิ่มแอปได้สูงสุด 20 แอป ลบบางแอปก่อน',
   cv_full: 'บันทึกหรือด้านเต็มแล้ว (ด้านสูงสุด 20, บันทึกสูงสุด 5,000) ลบบางรายการก่อน',
+  ai_limit: 'ใช้ผู้ช่วยครบโควตาของวันนี้แล้ว ลองใหม่พรุ่งนี้',
+  ai_unavailable: 'ผู้ช่วยตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้ง',
+  ai_not_configured: 'ยังไม่ได้ตั้งค่า API key ของผู้ช่วย',
   // รหัส Postgres จาก CRUD ตรง
   '23514': 'ข้อมูลไม่ถูกต้อง ตรวจแล้วลองใหม่',
   '23505': 'ชื่อซ้ำ ใช้ชื่ออื่น',

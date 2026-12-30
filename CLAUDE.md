@@ -24,6 +24,7 @@
 | PWA | `vite-plugin-pwa` |
 | Test (TS) | `vitest` |
 | Database | Supabase (Postgres + RLS + RPC) พัฒนาบน **Supabase local ผ่าน Docker Desktop**; CLI ใช้เป็น devDependency เรียกด้วย `npx supabase ...` |
+| Server | Supabase Edge Functions (Deno) เฉพาะผู้ช่วย AI; secret เช่น `ANTHROPIC_API_KEY` อยู่ใน Supabase secrets เท่านั้น |
 | Test (DB) | pgTAP ผ่าน `npx supabase test db` |
 | Deploy | GitHub Pages ผ่าน GitHub Actions, Vite `base: '/quest-life/'` |
 
@@ -49,6 +50,7 @@ src/
 supabase/
   migrations/NNNN_name.sql
   tests/NNNN_name.test.sql
+  functions/ai/          Edge Function ผู้ช่วย AI (logic.ts ทดสอบด้วย vitest)
 docs/  prompts/
 ```
 

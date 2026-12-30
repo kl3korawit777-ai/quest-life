@@ -148,6 +148,10 @@ Files to touch: `supabase/migrations/0012_cv.sql`, `supabase/tests/0012_cv.test.
 - "สัปดาห์ปัจจุบัน" ใช้ `get_today().day` แล้วหาวันจันทร์ฝั่งเว็บ (ไม่ใช่ logic ของเควส/period)
 - Test seams: unit test `weeks.ts`, `stats.ts`, `importExport.ts`
 
+### Phase 11: ผู้ช่วย AI — เพิ่ม 30 ธ.ค. 2569
+- โมเดล `claude-haiku-5-5` ผ่าน Supabase Edge Function; สรุป 12.00 น. + chat; เสนอลำดับ/ปรับเควส (ผู้ใช้กดยืนยันเอง)
+- 11.1 แกน AI + จัดเควส · 11.2 หน้าสุขภาพ · 11.3 กล่องจดหมายหน้าแรก (Gmail Apps Script) · 11.4 รับสรุปจากพอร์ตหุ้น + Subscription Tracker
+
 ## 4. Decision log
 | Decision | Chosen option | Why |
 | --- | --- | --- |
@@ -181,6 +185,9 @@ Files to touch: `supabase/migrations/0012_cv.sql`, `supabase/tests/0012_cv.test.
 | เป้าหมาย: Coins | โบนัสตอนติ๊กสำเร็จ ตั้งเองได้ต่อเป้า | ผู้ใช้เลือก |
 | เป้าหมาย: วันกำหนด | มี พร้อมนับถอยหลัง (ไม่ใส่วันได้ สำหรับเป้าระยะยาว) | ผู้ใช้เลือก |
 | กระดาน: ฟอนต์โน้ต | Mali (ลายมือ) เฉพาะข้อความบนโน้ต | ให้โน้ตรู้สึกเป็นของเขียนเอง ส่วน UI ยังเป็น Anuphan |
+| AI ช่วยวางแผน | ย้ายจาก Never (v1) มาเป็น Phase 11 | ผู้ใช้ขอ 30 ธ.ค. 2569 |
+| AI: แก้ข้อมูลเอง | ไม่ได้ เสนอเท่านั้น | กันข้อความจากภายนอกสั่งให้ AI แก้ข้อมูล |
+| มี cron | ใช้ pg_cron เฉพาะสรุป AI รายวัน (แทนข้อ "ไม่มี cron") | ต้องสรุปแม้ไม่ได้เปิดแอป |
 
 ## 5. Not yet specified
 - Phase 0: ชื่อ repo / โฟลเดอร์บนเครื่อง — ถามพร้อมส่ง prompt Phase 0
@@ -190,7 +197,7 @@ Files to touch: `supabase/migrations/0012_cv.sql`, `supabase/tests/0012_cv.test.
 
 ## 6. Always / Never
 - **Always:** ข้อมูลแยกตามผู้ใช้ด้วย RLS; ทุกค่าที่เป็น "กติกาเกม" (แต้ม, สี, หมวด, รอบ, ราคารางวัล) ผู้ใช้แก้ได้; ใช้ได้ทั้งมือถือ/iPad/คอม; UI ภาษาไทย
-- **Never (v1):** แจ้งเตือน push, sync กับ Google Calendar, โหมดหลายคน/เพื่อน/leaderboard, XP/Level/Streak/Achievements (เพิ่มทีหลังได้เพราะ ledger รองรับ), ระบบหักแต้มเมื่อพลาดเควส (มีเป็นตัวเลือกปิดไว้ได้ภายหลัง), จ่ายเงินจริง, AI ช่วยวางแผน, export/import ข้อมูล, กระดานผูกกับ Coins/เควส, หลายกระดาน, หลักไมล์ย่อยในเป้าหมาย, เป้าหมายนับผลอัตโนมัติจากเควส, ดึงรายการแอปจาก Project Hub, ดึง favicon จากเว็บภายนอก
+- **Never (v1):** แจ้งเตือน push, sync กับ Google Calendar, โหมดหลายคน/เพื่อน/leaderboard, XP/Level/Streak/Achievements (เพิ่มทีหลังได้เพราะ ledger รองรับ), ระบบหักแต้มเมื่อพลาดเควส (มีเป็นตัวเลือกปิดไว้ได้ภายหลัง), จ่ายเงินจริง, AI ที่แก้ข้อมูลเอง, export/import ข้อมูล, กระดานผูกกับ Coins/เควส, หลายกระดาน, หลักไมล์ย่อยในเป้าหมาย, เป้าหมายนับผลอัตโนมัติจากเควส, ดึงรายการแอปจาก Project Hub, ดึง favicon จากเว็บภายนอก
 
 ## 7. Progress
 | Phase | Status |
@@ -208,4 +215,5 @@ Files to touch: `supabase/migrations/0012_cv.sql`, `supabase/tests/0012_cv.test.
 | 7 กระดานให้กำลังใจ | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 8 ธ.ค. 2569) |
 | 8 เป้าหมาย | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 8 ธ.ค. 2569) |
 | 9 แอปของฉัน | ✅ ใช้ได้จริง (ผู้ใช้ยืนยัน 17 ธ.ค. 2569); migration `0010_app_links` อยู่บน production แล้ว; **ยังไม่ได้รัน `db:test`** ของ 0010 (เครื่องไม่มี WSL จึงรัน Docker ไม่ได้) |
-| 10 CV บันทึกรายสัปดาห์ | 🔧 โค้ดเสร็จ ยังไม่ commit/push; migration `0012_cv` ยังไม่ได้รันบน production; **ยังไม่ได้รัน `db:test`** (ไม่มี Docker) |
+| 10 CV บันทึกรายสัปดาห์ | 🔧 push และรัน migration `0012_cv` บน production แล้ว; รอผู้ใช้ยืนยันว่าใช้ได้; **ยังไม่ได้รัน `db:test`** (ไม่มี Docker) |
+| 11.1 ผู้ช่วย AI: แกน + จัดเควส | 🔧 โค้ดเสร็จ ยังไม่ push/deploy; migration `0013_ai` ยังไม่ได้รันบน production; รอ API key; **ยังไม่ได้รัน `db:test`** |

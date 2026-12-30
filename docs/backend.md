@@ -273,6 +273,17 @@ Index: `(user_id, horizon)`
 
 Trigger BEFORE INSERT จำกัด ≤ 20 แถวต่อผู้ใช้ (`links_full`) Index: `(user_id, sort_order)`
 
+**ai_prefs / ai_reports / ai_usage** (Phase 11.1 — ผู้ช่วย AI)
+
+| คอลัมน์ | ชนิด | กติกา |
+|---|---|---|
+| ai_prefs.user_id | uuid PK | DEFAULT auth.uid() |
+| ai_prefs.daily | boolean | DEFAULT false — เปิดสรุปอัตโนมัติ 12.00 น. |
+| ai_reports (user_id, day) | PK | รายงานล่าสุดของวันนั้น (สรุปซ้ำ = ทับ) |
+| ai_reports.summary | text | 1–4000 |
+| ai_reports.quest_order, suggestions | jsonb | array ≤ 8000 ตัวอักษร |
+| ai_usage (user_id, day) | PK | นับ `chat` (≤ 30/วัน), `summary` (≤ 10/วัน) → `ai_limit` |
+
 ### 2.2 RLS และสิทธิ์ต่อตาราง
 
 ทุก policy เป็น `TO authenticated` ใช้ `user_id = (select auth.uid())` ทุกตาราง `ENABLE` + `FORCE ROW LEVEL SECURITY` และ `anon` ไม่ได้สิทธิ์อะไรเลย
@@ -295,6 +306,9 @@ Trigger BEFORE INSERT จำกัด ≤ 20 แถวต่อผู้ใช�
 | app_links | ✔ | ✔ | ✔ (title, url, icon_key, color, sort_order) | ✔ | CRUD ตรง (Phase 9) |
 | cv_areas | ✔ | ✔ | ✔ (name, icon_key, color, goal, hidden, metrics, sort_order) | ✔ | CRUD ตรง (Phase 10) |
 | cv_entries | ✔ | ✔ | ✔ (area_id, week_start, title, note, metric_values, tags) | ✔ | CRUD ตรง (Phase 10) |
+| ai_prefs | ✔ | ✔ เฉพาะ `daily` | ✔ เฉพาะ `daily` | ✘ | CRUD ตรง (Phase 11.1) |
+| ai_reports | ✔ | ✘ | ✘ | ✘ | เขียนโดย Edge Function `ai` (service_role) |
+| ai_usage | ✘ | ✘ | ✘ | ✘ | ผ่าน `ai_take` เท่านั้น |
 
 **Ledger append-only สองชั้น**: (1) ไม่ GRANT INSERT/UPDATE/DELETE ให้ client (2) trigger `BEFORE UPDATE OR DELETE` และ `BEFORE TRUNCATE` raise exception แม้เจ้าของตารางเรียก อนุญาตเฉพาะเมื่อ `current_setting('app.allow_ledger_delete', true) = 'on'` (ไว้ลบ user อย่างจงใจใน SQL editor)
 
@@ -506,6 +520,25 @@ Error: `not_found`, `reward_archived`, `reward_sold_out`, `insufficient_coins` (
 
 ---
 
+### 5.7 ผู้ช่วย AI (Phase 11.1)
+
+ฟังก์ชันใน DB เรียกได้เฉพาะ `service_role` (SECURITY DEFINER, `search_path=''`):
+- `ai_context(p_user uuid) returns jsonb` — ตั้ง claim แล้วเรียก `get_today()` / `get_stats('last7')` + รายการเควส
+- `ai_take(p_user uuid, p_kind text)` — นับโควตา `chat` / `summary`; เกิน → `ai_limit`
+- `ai_cron_ok(p_secret text) returns boolean` — ตรวจ secret `ai_cron_secret` ใน Vault
+
+Edge Function `ai` (`supabase/functions/ai/`, `verify_jwt=false` ตรวจสิทธิ์ในโค้ด):
+| mode | สิทธิ์ | ผล |
+|---|---|---|
+| `summary` | JWT ผู้ใช้ | สรุปวันนี้ บันทึกลง `ai_reports` |
+| `chat` (`messages[]`) | JWT ผู้ใช้ | `{text, order, quest_suggestions}` ไม่เก็บประวัติ |
+| `daily` | header `x-cron-secret` | สรุปให้ผู้ใช้ที่ `ai_prefs.daily` (pg_cron `0 5 * * *` UTC) |
+
+Error: `{error: code}` — `unauthenticated`, `invalid_input`, `ai_limit`, `ai_unavailable`, `ai_not_configured`
+AI ไม่มีสิทธิ์เขียนเควส/Coins: การเปลี่ยนทุกอย่างผู้ใช้กดเอง
+
+---
+
 ## 6. Failure modes
 
 | สถานการณ์ | ตรวจพบ | Client ทำอย่างไร |
@@ -590,6 +623,7 @@ Helper ทดสอบสองผู้ใช้: `tests.as_user(uuid)` ตั�
 | `0010_app_links.sql` | 9 | `app_links` + CHECK + trigger จำกัด 20 + RLS | CHECK url (`http://`, `javascript:`, ช่องว่าง, ยาวเกิน 300 ถูกปฏิเสธ), icon/color, trigger 20 แถว, RLS สองผู้ใช้, `anon` ทำอะไรไม่ได้ |
 | `0011_app_links_html.sql` | 9 | ผ่อน CHECK `app_links.url`: รับ `apps/ชื่อ.html` (ไฟล์ใน `public/apps/`) เพิ่มจาก `https://` | `apps/x.html` ผ่าน; `file:`, `..`, โฟลเดอร์ย่อย, `/` นำหน้า, ไม่ใช่ .html, ช่องว่าง, `http:` ถูกปฏิเสธ |
 | `0012_cv.sql` | 10 | `cv_areas` + `cv_entries` + CHECK + trigger จำกัด + RLS | week_start ต้องเป็นวันจันทร์, color/icon/metrics CHECK, ลบด้านแล้วบันทึกหายตาม, จำกัดจำนวน (`cv_full`), RLS สองผู้ใช้, FK ข้ามผู้ใช้ไม่ได้ |
+| `0013_ai.sql` | 11.1 | `ai_prefs`, `ai_reports`, `ai_usage`, `ai_context`, `ai_take`, `ai_cron_ok`, pg_cron + pg_net | สิทธิ์ service_role เท่านั้น, โควตา, secret ผิด, RLS สองผู้ใช้ |
 
 Deploy: `supabase db push` หลัง `supabase test db` ผ่านบน local; migration เก็บใน git
 
