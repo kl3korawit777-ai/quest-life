@@ -271,3 +271,148 @@ button:disabled {
 [hidden] {
   display: none !important;
 }
+
+/* Stella — ปิดทั้งหมดอัตโนมัติเมื่อ prefers-reduced-motion (กฎด้านบน) */
+.stella {
+  overflow: visible;
+}
+.stella g,
+.stella path,
+.stella text {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.stella-body {
+  animation: stella-float 3.2s ease-in-out infinite;
+}
+.stella-eyes {
+  animation: stella-blink 4.5s ease-in-out infinite;
+}
+.stella-spark {
+  animation: stella-twinkle 2.4s ease-in-out infinite;
+}
+.stella-think .stella-body {
+  animation: stella-tilt 1.2s ease-in-out infinite;
+}
+.stella-think .stella-eyes {
+  animation: stella-look 1.6s ease-in-out infinite;
+}
+.stella-think .stella-spark {
+  animation-duration: 0.9s;
+}
+.stella-happy .stella-body {
+  animation: stella-hop 1.4s ease-in-out infinite;
+}
+.stella-happy .stella-spark {
+  animation-duration: 1.2s;
+}
+.stella-rest .stella-body {
+  animation: stella-breathe 5s ease-in-out infinite;
+}
+.stella-zzz {
+  animation: stella-zzz 3s ease-out infinite;
+}
+button:hover > .stella .stella-face,
+button:focus-visible > .stella .stella-face {
+  animation: stella-wiggle 0.7s ease-in-out;
+}
+button:active > .stella .stella-face {
+  animation: stella-spin 0.6s ease-out;
+}
+.stella-panel:not([hidden]) {
+  transform-origin: bottom right;
+  animation: stella-open 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+@keyframes stella-float {
+  50% {
+    transform: translateY(-6%) rotate(3deg);
+  }
+}
+@keyframes stella-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes stella-twinkle {
+  0%,
+  100% {
+    transform: scale(0.2) rotate(0deg);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1) rotate(45deg);
+    opacity: 1;
+  }
+}
+@keyframes stella-tilt {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes stella-look {
+  0%,
+  100% {
+    transform: translateX(-4%);
+  }
+  50% {
+    transform: translateX(8%);
+  }
+}
+@keyframes stella-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+  40% {
+    transform: translateY(-14%) scale(0.96, 1.05) rotate(-8deg);
+  }
+  70% {
+    transform: translateY(-4%) rotate(8deg);
+  }
+}
+@keyframes stella-breathe {
+  50% {
+    transform: scale(1.05, 0.95);
+  }
+}
+@keyframes stella-zzz {
+  0% {
+    transform: translate(0, 6px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(8px, -12px);
+    opacity: 0;
+  }
+}
+@keyframes stella-wiggle {
+  25% {
+    transform: rotate(-14deg) scale(1.08);
+  }
+  60% {
+    transform: rotate(12deg) scale(1.08);
+  }
+}
+@keyframes stella-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes stella-open {
+  from {
+    transform: scale(0.7) translateY(20px);
+    opacity: 0;
+  }
+}

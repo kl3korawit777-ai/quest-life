@@ -112,7 +112,7 @@ export function StellaDock() {
         aria-labelledby="stella-h"
         hidden={!open}
         onKeyDown={(e) => e.key === 'Escape' && close()}
-        className="glass fixed bottom-[96px] right-3 z-40 box-border h-[min(560px,calc(100dvh-112px))] w-[min(390px,calc(100vw-24px))] rounded-[24px] p-4 sm:right-5"
+        className="stella-panel glass fixed bottom-[96px] right-3 z-40 box-border h-[min(560px,calc(100dvh-112px))] w-[min(390px,calc(100vw-24px))] rounded-[24px] p-4 sm:right-5"
       >
         <div className="flex h-full flex-col gap-3">
           <header className="flex items-center gap-3">
